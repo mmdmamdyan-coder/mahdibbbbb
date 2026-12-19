@@ -9,6 +9,9 @@ type Ad = {
   imageUrl: string;
   link: string;
   active: boolean;
+  placement?: 'home' | 'tools' | 'all';
+  startAt?: string;
+  endAt?: string;
 };
 
 export function AdsAdminPage() {
@@ -20,6 +23,9 @@ export function AdsAdminPage() {
   const [link, setLink] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [active, setActive] = useState(true);
+  const [placement, setPlacement] = useState<'home' | 'tools' | 'all'>('home');
+  const [startAt, setStartAt] = useState('');
+  const [endAt, setEndAt] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -50,6 +56,9 @@ export function AdsAdminPage() {
     setLink('');
     setImageUrl('');
     setActive(true);
+    setPlacement('home');
+    setStartAt('');
+    setEndAt('');
     setEditingId(null);
   }
 
@@ -131,7 +140,10 @@ export function AdsAdminPage() {
       description: description.trim(),
       imageUrl,
       link: link.trim(),
-      active
+      active,
+      placement,
+      startAt: startAt ? new Date(startAt).toISOString() : '',
+      endAt: endAt ? new Date(endAt).toISOString() : ''
     };
     const next = editingId
       ? ads.map((item) => item.id === editingId ? ad : item)
@@ -146,6 +158,9 @@ export function AdsAdminPage() {
     setLink(ad.link);
     setImageUrl(ad.imageUrl);
     setActive(ad.active);
+    setPlacement(ad.placement || 'home');
+    setStartAt(ad.startAt ? new Date(ad.startAt).toISOString().slice(0, 16) : '');
+    setEndAt(ad.endAt ? new Date(ad.endAt).toISOString().slice(0, 16) : '');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -203,6 +218,22 @@ export function AdsAdminPage() {
               لینک مقصد (اختیاری)
               <input type="url" value={link} onChange={(event) => setLink(event.target.value)} placeholder="https://example.com" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
             </label>
+            <label className="space-y-1 text-sm font-medium">
+              محل نمایش
+              <select value={placement} onChange={(event) => setPlacement(event.target.value as 'home' | 'tools' | 'all')} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                <option value="home">صفحه اصلی</option>
+                <option value="tools">صفحات ابزارها</option>
+                <option value="all">همه صفحات</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-sm font-medium">
+              شروع نمایش (اختیاری)
+              <input type="datetime-local" value={startAt} onChange={(event) => setStartAt(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </label>
+            <label className="space-y-1 text-sm font-medium">
+              پایان نمایش (اختیاری)
+              <input type="datetime-local" value={endAt} onChange={(event) => setEndAt(event.target.value)} min={startAt || undefined} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </label>
             <label className="space-y-1 text-sm font-medium md:col-span-2">
               توضیحات
               <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={3} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
@@ -239,6 +270,8 @@ export function AdsAdminPage() {
                 <span className={ad.active ? 'mt-2 inline-block text-xs text-green-700' : 'mt-2 inline-block text-xs text-slate-500'}>
                   {ad.active ? 'فعال' : 'غیرفعال'}
                 </span>
+                <p className="mt-1 text-xs text-slate-500">محل نمایش: {ad.placement === 'tools' ? 'صفحات ابزارها' : ad.placement === 'all' ? 'همه صفحات' : 'صفحه اصلی'}</p>
+                {(ad.startAt || ad.endAt) && <p className="mt-1 text-xs text-slate-500">زمان‌بندی: {ad.startAt ? new Date(ad.startAt).toLocaleString('fa-IR') : 'بدون شروع'} تا {ad.endAt ? new Date(ad.endAt).toLocaleString('fa-IR') : 'بدون پایان'}</p>}
               </div>
               <div className="flex gap-2">
                 <button onClick={() => editAd(ad)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">ویرایش</button>
