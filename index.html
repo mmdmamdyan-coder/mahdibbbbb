@@ -1,0 +1,2599 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ابزارخانه — جعبه‌ابزار هوشمند فارسی</title>
+    <meta name="description" content="مجموعه کامل ابزارهای آنلاین فارسی شامل ابزارهای PDF و تصویر، محاسباتی، تبدیل واحد، متنی و هوش مصنوعی در یک فایل HTML بدون نیاز به نصب برنامه." />
+    <meta property="og:title" content="ابزارخانه — جعبه‌ابزار هوشمند فارسی" />
+    <meta property="og:description" content="مجموعه کامل ابزارهای آنلاین فارسی شامل ابزارهای PDF و تصویر، محاسباتی، تبدیل واحد، متنی و هوش مصنوعی در یک فایل HTML بدون نیاز به نصب برنامه." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f6f8fa;
+        --surface: #ffffff;
+        --surface-muted: #f1f5f9;
+        --surface-hover: #f8fafc;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --accent: #1d4ed8;
+        --accent-hover: #1e40af;
+        --accent-soft: #eff6ff;
+        --accent-text: #1e40af;
+        --success: #0f766e;
+        --warn: #b45309;
+        --warn-bg: #fffbeb;
+        --warn-border: #fde68a;
+        --danger: #b91c1c;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+        --font-sans: "Vazirmatn", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+      }
+
+      html.dark {
+        --bg: #0b1117;
+        --surface: #0f1620;
+        --surface-muted: #161f2c;
+        --surface-hover: #1a2433;
+        --border: #1e293b;
+        --border-strong: #334155;
+        --text: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent: #2563eb;
+        --accent-hover: #3b82f6;
+        --accent-soft: rgba(37, 99, 235, 0.16);
+        --accent-text: #60a5fa;
+        --success: #2dd4bf;
+        --warn: #fbbf24;
+        --warn-bg: rgba(180, 83, 9, 0.18);
+        --warn-border: rgba(245, 158, 11, 0.35);
+        --danger: #f87171;
+        --danger-bg: rgba(185, 28, 28, 0.18);
+        --danger-border: rgba(248, 113, 113, 0.35);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html { font-family: var(--font-sans); scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      button, input, select, textarea { font-family: inherit; color: inherit; }
+      button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      code, pre, .mono { font-family: var(--font-mono); }
+      .tabular { font-variant-numeric: tabular-nums; }
+      .hidden { display: none !important; }
+
+      /* Layout Shell */
+      .app-shell {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 264px;
+        flex-shrink: 0;
+        background: var(--surface);
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        z-index: 40;
+      }
+      .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+        color: var(--text);
+        font-size: 18px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        color: var(--accent-text);
+        flex-shrink: 0;
+      }
+      .sidebar-search { padding: 12px 16px; }
+      .search-wrap { position: relative; }
+      .search-icon {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+      .input, .select, .textarea {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 9px 12px;
+        font-size: 14px;
+        color: var(--text);
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+      .input:focus, .select:focus, .textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .textarea { resize: vertical; line-height: 1.75; }
+      .search-input {
+        background: var(--surface-muted);
+        border-color: var(--border);
+        padding-right: 36px;
+        font-size: 13px;
+      }
+      .search-input:focus { background: var(--surface); }
+
+      .sidebar-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 12px 16px;
+      }
+      .nav-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        margin-bottom: 2px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: right;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+      .nav-item:hover { background: var(--surface-muted); color: var(--text); }
+      .nav-item.active {
+        background: var(--accent-soft);
+        color: var(--accent-text);
+        font-weight: 600;
+      }
+      .nav-item-label { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+      .nav-item-count { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+      .nav-group-title {
+        padding: 16px 12px 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+      .nav-subitem {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        margin-bottom: 1px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 12.5px;
+        cursor: pointer;
+        text-align: right;
+      }
+      .nav-subitem span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .nav-subitem:hover { background: var(--surface-muted); color: var(--text); }
+      .nav-subitem.active { background: var(--surface-muted); color: var(--text); font-weight: 600; }
+
+      .sidebar-footer {
+        border-top: 1px solid var(--border);
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .main-col {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        height: 56px;
+        background: color-mix(in srgb, var(--surface) 94%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 24px;
+      }
+      .topbar-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13.5px;
+        min-width: 0;
+      }
+      .crumb-btn {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        color: var(--text-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        font-size: 13.5px;
+      }
+      .crumb-btn:hover { color: var(--text); }
+      .crumb-current {
+        font-weight: 600;
+        color: var(--text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .crumb-sep { color: var(--text-muted); width: 14px; height: 14px; flex-shrink: 0; }
+
+      .main-content {
+        flex: 1;
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 24px;
+      }
+
+      .footer {
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        padding: 16px 24px;
+      }
+      .footer-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: var(--radius-sm);
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+      .btn:hover:not(:disabled) { background: var(--surface-muted); color: var(--text); }
+      .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+      .btn-sm { padding: 6px 12px; font-size: 12px; }
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+        color: #ffffff;
+      }
+      .btn-dark {
+        background: var(--text);
+        border-color: var(--text);
+        color: var(--surface);
+      }
+      html.dark .btn-dark {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+      .btn-icon {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .btn-icon:hover:not(:disabled) { background: var(--surface-muted); color: var(--text); }
+      .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
+      .btn-icon.fav-active { color: #d97706; }
+
+      /* Overview */
+      .hero { max-width: 680px; margin-bottom: 24px; }
+      .hero-kicker { font-size: 12.5px; color: var(--text-muted); margin: 0 0 8px; }
+      .hero-title {
+        font-size: clamp(1.7rem, 3vw, 2.35rem);
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+        margin: 0 0 10px;
+        text-wrap: balance;
+      }
+      .hero-desc { font-size: 15px; line-height: 1.75; color: var(--text-secondary); margin: 0; }
+
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .segmented {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        background: var(--surface-muted);
+        padding: 4px;
+        border-radius: 10px;
+      }
+      .seg-btn {
+        border: 0;
+        background: transparent;
+        padding: 7px 13px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+      .seg-btn:hover { color: var(--text); }
+      .seg-btn.active {
+        background: var(--surface);
+        color: var(--text);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      }
+
+      .section-heading {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin: 0 0 12px;
+      }
+      .recent-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .recent-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        text-align: right;
+        transition: border-color 0.15s ease;
+      }
+      .recent-card:hover { border-color: var(--accent); }
+      .recent-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .tools-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+      }
+      .tool-card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        transition: border-color 0.15s ease;
+      }
+      .tool-card:hover { border-color: var(--accent); }
+      .tool-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .tool-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--surface-muted);
+        color: var(--accent-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .tool-card:hover .tool-icon-box { background: var(--accent-soft); }
+      .tool-meta { font-size: 12px; color: var(--text-muted); margin: 12px 0 4px; }
+      .tool-title { font-size: 15.5px; font-weight: 700; margin: 0 0 6px; color: var(--text); }
+      .tool-link-btn {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+        text-align: right;
+        cursor: pointer;
+      }
+      .tool-link-btn::after { content: ""; position: absolute; inset: 0; }
+      .fav-btn-card { position: relative; z-index: 2; }
+      .tool-desc { font-size: 13.5px; line-height: 1.65; color: var(--text-secondary); margin: 0; }
+      .tool-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--accent-text);
+      }
+
+      /* Active Tool Workspace */
+      .tool-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+      }
+      .tool-back-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+      }
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--accent-text);
+        cursor: pointer;
+      }
+      .tool-heading { font-size: 26px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.01em; }
+      .tool-subdesc { font-size: 14px; color: var(--text-secondary); margin: 0; max-width: 680px; }
+
+      .workspace-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+      }
+
+      /* Tool Interior Helpers */
+      .stack { display: flex; flex-direction: column; gap: 20px; }
+      .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+      .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .controls-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+      }
+      .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+      .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+      .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+      .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+      .field-label { font-weight: 500; color: var(--text-secondary); }
+      .field-hint { font-size: 12px; color: var(--text-muted); }
+
+      .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px 18px;
+      }
+      .stat-label { font-size: 12px; color: var(--text-muted); margin: 0 0 6px; }
+      .stat-value { font-size: 24px; font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
+      .stat-value.accent { color: var(--accent-text); }
+      .stat-value.success { color: var(--success); }
+      .stat-value.warn { color: var(--warn); }
+      .stat-value.danger { color: var(--danger); }
+      .stat-sub { font-size: 12px; color: var(--text-muted); margin: 4px 0 0; }
+
+      .dropzone {
+        border: 1.5px dashed var(--border-strong);
+        background: var(--bg);
+        border-radius: var(--radius-md);
+        padding: 36px 20px;
+        text-align: center;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+      .dropzone.dragging { border-color: var(--accent); background: var(--accent-soft); }
+      .drop-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 12px;
+        border-radius: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--accent-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .drop-title { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+      .drop-sub { font-size: 12.5px; color: var(--text-muted); margin: 0 0 16px; }
+
+      .list-box {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface);
+      }
+      .list-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .list-row:last-child { border-bottom: 0; }
+      .list-thumb {
+        width: 46px;
+        height: 46px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .list-info { flex: 1; min-width: 0; }
+      .list-name {
+        font-size: 13.5px;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin: 0;
+      }
+      .list-meta { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: right; }
+      th {
+        background: var(--surface-muted);
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 12px;
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      td {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-variant-numeric: tabular-nums;
+      }
+      tr:last-child td { border-bottom: 0; }
+      tbody tr:hover td { background: var(--surface-hover); }
+
+      .alert {
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        font-size: 13.5px;
+        border: 1px solid var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      .alert-warn {
+        border-color: var(--warn-border);
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .alert-info {
+        border-color: var(--border);
+        background: var(--bg);
+        color: var(--text-secondary);
+      }
+
+      .preview-box {
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 220px;
+        overflow: hidden;
+      }
+      .preview-box img, .preview-box canvas {
+        max-width: 100%;
+        max-height: 420px;
+        object-fit: contain;
+        border-radius: 8px;
+      }
+
+      .check-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        cursor: pointer;
+      }
+      .check-label input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+      input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+      .empty-state {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 48px 24px;
+        text-align: center;
+      }
+      .output-box {
+        min-height: 240px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--bg);
+        padding: 14px 16px;
+        font-size: 14px;
+        line-height: 1.85;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .unit-swap-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto 1fr;
+        gap: 12px;
+        align-items: end;
+      }
+      .lang-grid {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr 1fr;
+        gap: 12px;
+        align-items: end;
+      }
+      .pdf-pages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 16px;
+      }
+      .pdf-page-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+      }
+      .pdf-page-img {
+        background: var(--surface-muted);
+        padding: 10px;
+        aspect-ratio: 3 / 4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pdf-page-img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+      .pdf-page-foot {
+        padding: 10px 12px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      /* Mobile Drawer */
+      .mobile-only { display: none; }
+      .drawer-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 50;
+      }
+      .drawer-backdrop.open { display: block; }
+
+      .skeleton {
+        height: 14px;
+        border-radius: 6px;
+        background: var(--surface-muted);
+        margin-bottom: 10px;
+        animation: pulse 1.3s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .sidebar {
+          position: fixed;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          transform: translateX(100%);
+          transition: transform 0.2s ease;
+          z-index: 60;
+          width: 280px;
+          max-width: 85vw;
+        }
+        .sidebar.open { transform: translateX(0); }
+        .mobile-only { display: inline-flex; }
+        .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      @media (max-width: 768px) {
+        .main-content { padding: 20px 16px; }
+        .workspace-panel { padding: 16px; }
+        .topbar { padding: 0 16px; }
+        .grid-2, .grid-3, .grid-4, .unit-swap-grid, .lang-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .tools-grid { grid-template-columns: minmax(0, 1fr); }
+        .hide-sm { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="منوی ابزارها">
+        <div class="sidebar-header">
+          <button type="button" class="brand-btn" id="brandHomeBtn">
+            <svg viewBox="0 0 28 28" class="brand-mark" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="24" height="24" rx="7" fill="currentColor"></rect>
+              <rect x="8" y="8" width="5" height="5" rx="1.2" fill="#fff"></rect>
+              <rect x="15" y="8" width="5" height="5" rx="1.2" fill="#fff" fill-opacity="0.85"></rect>
+              <rect x="8" y="15" width="5" height="5" rx="1.2" fill="#fff" fill-opacity="0.85"></rect>
+              <rect x="15" y="15" width="5" height="5" rx="1.2" fill="#fff"></rect>
+            </svg>
+            <span>ابزارخانه</span>
+          </button>
+          <button type="button" id="closeDrawerBtn" class="btn-icon mobile-only" aria-label="بستن منو">✕</button>
+        </div>
+
+        <div class="sidebar-search">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input type="search" id="sidebarSearch" class="input search-input" placeholder="جستجوی ابزار..." />
+          </div>
+        </div>
+
+        <nav id="sidebarNav" class="sidebar-nav" aria-label="دسته‌بندی ابزارها"></nav>
+
+        <div class="sidebar-footer">
+          <button type="button" id="downloadSelfBtn" class="btn btn-sm" style="width:100%;">
+            دانلود نسخه تک‌فایل HTML
+          </button>
+          <span>اجرای مستقیم و بدون نیاز به نصب</span>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <header class="topbar">
+          <div class="topbar-right">
+            <button type="button" id="openDrawerBtn" class="btn-icon mobile-only" aria-label="باز کردن منو">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="18" x2="20" y2="18"></line>
+              </svg>
+            </button>
+            <nav id="breadcrumb" class="breadcrumb" aria-label="مسیر صفحه"></nav>
+          </div>
+          <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="تغییر تم روشن یا تاریک"></button>
+        </header>
+
+        <main id="mainContent" class="main-content"></main>
+
+        <footer class="footer">
+          <div class="footer-inner">
+            <span>ابزارخانه — جعبه‌ابزار هوشمند فارسی (تک‌فایل HTML)</span>
+            <span>فایل‌های تصویر و PDF داخل مرورگر شما پردازش می‌شوند.</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        // ============================================================
+        // 1. PERSIAN & GENERAL UTILITIES
+        // ============================================================
+        const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+        function toEn(input) {
+          let out = String(input ?? '');
+          for (let i = 0; i < 10; i++) {
+            out = out.split(FA_DIGITS[i]).join(String(i));
+            out = out.split(AR_DIGITS[i]).join(String(i));
+          }
+          return out;
+        }
+        function toFa(input) {
+          return String(input ?? '').replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+        }
+        function parseNum(input) {
+          const clean = toEn(input).replace(/[,،٬\s]/g, '').replace(/٫/g, '.');
+          const n = Number(clean);
+          return Number.isFinite(n) ? n : NaN;
+        }
+        function fmtFa(val, maxDec = 2) {
+          if (!Number.isFinite(val)) return '—';
+          return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: maxDec }).format(val);
+        }
+        function fmtEn(val, maxDec = 2) {
+          if (!Number.isFinite(val)) return '—';
+          return new Intl.NumberFormat('en-US', { maximumFractionDigits: maxDec }).format(val);
+        }
+        function fmtBytes(bytes) {
+          if (!Number.isFinite(bytes) || bytes <= 0) return '۰ بایت';
+          const units = ['بایت', 'کیلوبایت', 'مگابایت', 'گیگابایت'];
+          const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+          return fmtFa(bytes / Math.pow(1024, i), i === 0 ? 0 : 2) + ' ' + units[i];
+        }
+        function esc(str) {
+          return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+        function downloadBlob(blob, filename) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        async function copyText(text, btnEl, defaultLabel = 'کپی', copiedLabel = 'کپی شد') {
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          if (btnEl) {
+            btnEl.textContent = copiedLabel;
+            btnEl.style.color = 'var(--success)';
+            setTimeout(() => {
+              btnEl.textContent = defaultLabel;
+              btnEl.style.color = '';
+            }, 1600);
+          }
+        }
+
+        // Dynamic CDN script loader for optional heavy PDF libraries
+        const loadedScripts = {};
+        function loadScript(url) {
+          if (loadedScripts[url]) return loadedScripts[url];
+          loadedScripts[url] = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = url;
+            s.async = true;
+            s.onload = () => resolve();
+            s.onerror = () => {
+              delete loadedScripts[url];
+              reject(new Error('بارگذاری کتابخانه نیاز به اتصال اینترنت دارد.'));
+            };
+            document.head.appendChild(s);
+          });
+          return loadedScripts[url];
+        }
+
+        // Number to Persian Words
+        const ONES = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+        const TEENS = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+        const TENS = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+        const HUNDREDS = ['', 'یکصد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+        const SCALES = ['', 'هزار', 'میلیون', 'میلیارد', 'تیلیارد', 'کوادریلیون'];
+        function threeToWords(n) {
+          const p = [];
+          const h = Math.floor(n / 100);
+          const r = n % 100;
+          if (h > 0) p.push(HUNDREDS[h]);
+          if (r >= 10 && r < 20) p.push(TEENS[r - 10]);
+          else {
+            const t = Math.floor(r / 10), o = r % 10;
+            if (t > 0) p.push(TENS[t]);
+            if (o > 0) p.push(ONES[o]);
+          }
+          return p.join(' و ');
+        }
+        function numberToWords(raw) {
+          const clean = toEn(raw).replace(/[,،٬\s]/g, '').replace(/٫/g, '.');
+          if (!clean || clean === '-') return '';
+          if (!/^-?\d+(\.\d+)?$/.test(clean)) return 'عدد نامعتبر است';
+          const neg = clean.startsWith('-');
+          const [intPart, decPart] = (neg ? clean.slice(1) : clean).split('.');
+          const ti = intPart.replace(/^0+/, '') || '0';
+          let res = '';
+          if (ti === '0') res = 'صفر';
+          else {
+            const groups = [];
+            for (let i = ti.length; i > 0; i -= 3) groups.push(Number(ti.slice(Math.max(0, i - 3), i)));
+            if (groups.length > SCALES.length) return 'عدد خارج از محدوده پشتیبانی‌شده است';
+            const out = [];
+            for (let i = groups.length - 1; i >= 0; i--) {
+              if (!groups[i]) continue;
+              const w = threeToWords(groups[i]);
+              out.push(SCALES[i] ? `${w} ${SCALES[i]}` : w);
+            }
+            res = out.join(' و ');
+          }
+          if (decPart && Number(decPart) > 0) {
+            const labels = ['دهم', 'صدم', 'هزارم', 'ده‌هزارم', 'صدهزارم', 'میلیونیم'];
+            const td = decPart.replace(/0+$/, '');
+            const lbl = labels[td.length - 1];
+            res += lbl && Number(td) < 1000000
+              ? ` ممیز ${numberToWords(td)} ${lbl}`
+              : ` ممیز ${td.split('').map((d) => (d === '0' ? 'صفر' : ONES[Number(d)])).join(' ')}`;
+          }
+          return neg ? `منفی ${res}` : res;
+        }
+
+        // Accurate Jalali <-> Gregorian
+        const BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+        const J_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+        const G_MONTHS = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'می', 'ژوئن', 'جولای', 'آگوست', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
+        const WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+        const idiv = (a, b) => Math.trunc(a / b);
+        const imod = (a, b) => a - Math.trunc(a / b) * b;
+        function jalCal(jy) {
+          let leapJ = -14, jp = BREAKS[0], jm = 0, jump = 0;
+          const gy = jy + 621;
+          for (let i = 1; i < BREAKS.length; i++) {
+            jm = BREAKS[i]; jump = jm - jp;
+            if (jy < jm) break;
+            leapJ += idiv(jump, 33) * 8 + idiv(imod(jump, 33), 4);
+            jp = jm;
+          }
+          let n = jy - jp;
+          leapJ += idiv(n, 33) * 8 + idiv(imod(n, 33) + 3, 4);
+          if (imod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+          const leapG = idiv(gy, 4) - idiv((idiv(gy, 100) + 1) * 3, 4) - 150;
+          const march = 20 + leapJ - leapG;
+          if (jump - n < 6) n = n - jump + idiv(jump + 4, 33) * 33;
+          let leap = imod(imod(n + 1, 33) - 1, 4);
+          if (leap === -1) leap = 4;
+          return { leap, gy, march };
+        }
+        const g2d = (gy, gm, gd) => idiv((gy + idiv(gm - 8, 6) + 100100) * 1461, 4) + idiv(153 * imod(gm + 9, 12) + 2, 5) + gd - 34840408 - idiv(idiv(gy + 100100 + idiv(gm - 8, 6), 100) * 3, 4) + 752;
+        function d2g(jdn) {
+          let j = 4 * jdn + 139361631;
+          j += idiv(idiv(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+          const i = idiv(imod(j, 1461), 4) * 5 + 308;
+          const gd = idiv(imod(i, 153), 5) + 1;
+          const gm = imod(idiv(i, 153), 12) + 1;
+          const gy = idiv(j, 1461) - 100100 + idiv(8 - gm, 6);
+          return { gy, gm, gd };
+        }
+        function j2d(jy, jm, jd) {
+          const r = jalCal(jy);
+          return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - idiv(jm, 7) * (jm - 7) + jd - 1;
+        }
+        function d2j(jdn) {
+          const gy = d2g(jdn).gy;
+          let jy = gy - 621;
+          const r = jalCal(jy);
+          let k = jdn - g2d(gy, 3, r.march);
+          if (k >= 0) {
+            if (k <= 185) return { jy, jm: 1 + idiv(k, 31), jd: imod(k, 31) + 1 };
+            k -= 186;
+          } else {
+            jy -= 1; k += 179 + (r.leap === 1 ? 1 : 0);
+          }
+          return { jy, jm: 7 + idiv(k, 30), jd: imod(k, 30) + 1 };
+        }
+        const jMonthLen = (jy, jm) => (jm <= 6 ? 31 : jm <= 11 ? 30 : jalCal(jy).leap === 0 ? 30 : 29);
+        const gToJ = (gy, gm, gd) => d2j(g2d(gy, gm, gd));
+        const jToG = (jy, jm, jd) => d2g(j2d(jy, jm, jd));
+
+        // Zero-dependency pure JS JPEG-to-PDF builder (PDF 1.4 binary writer)
+        function buildPdfFromJpegs(pages) {
+          const enc = new TextEncoder();
+          const chunks = [];
+          let offset = 0;
+          const offsets = [0];
+          const pushStr = (s) => {
+            const b = enc.encode(s);
+            chunks.push(b);
+            offset += b.length;
+          };
+          const pushBytes = (b) => {
+            chunks.push(b);
+            offset += b.length;
+          };
+
+          pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+          const startObj = (num) => {
+            offsets[num] = offset;
+            pushStr(`${num} 0 obj\n`);
+          };
+          const endObj = () => pushStr('\nendobj\n');
+
+          const totalPages = pages.length;
+          // 1: Catalog, 2: Pages, then per page: Page, Content, Image
+          const pageIds = pages.map((_, i) => 3 + i * 3);
+          startObj(1);
+          pushStr('<< /Type /Catalog /Pages 2 0 R >>');
+          endObj();
+
+          startObj(2);
+          pushStr(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${totalPages} >>`);
+          endObj();
+
+          pages.forEach((p, i) => {
+            const pageId = 3 + i * 3;
+            const contentId = pageId + 1;
+            const imgId = pageId + 2;
+
+            startObj(pageId);
+            pushStr(
+              `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.pageW.toFixed(2)} ${p.pageH.toFixed(2)}] ` +
+              `/Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>`
+            );
+            endObj();
+
+            const streamStr = `q\n${p.drawW.toFixed(2)} 0 0 ${p.drawH.toFixed(2)} ${p.x.toFixed(2)} ${p.y.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+            startObj(contentId);
+            pushStr(`<< /Length ${streamStr.length} >>\nstream\n${streamStr}endstream`);
+            endObj();
+
+            startObj(imgId);
+            pushStr(
+              `<< /Type /XObject /Subtype /Image /Width ${p.imgW} /Height ${p.imgH} ` +
+              `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`
+            );
+            pushBytes(p.bytes);
+            pushStr('\nendstream');
+            endObj();
+          });
+
+          const xrefStart = offset;
+          const totalObjs = 2 + totalPages * 3 + 1;
+          pushStr(`xref\n0 ${totalObjs}\n`);
+          pushStr('0000000000 65535 f \n');
+          for (let i = 1; i < totalObjs; i++) {
+            pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+          }
+          pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+          return new Blob(chunks, { type: 'application/pdf' });
+        }
+
+        // ============================================================
+        // 2. ICONS (inline minimal SVG paths)
+        // ============================================================
+        const ICONS = {
+          image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+          files: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+          scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/>',
+          pdfOut: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>',
+          compress: '<path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="m14 10 7-7"/><path d="m3 21 7-7"/>',
+          sliders: '<line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/>',
+          loan: '<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+          percent: '<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+          heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+          calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+          swap: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+          spell: '<path d="m6 16 6-12 6 12"/><path d="M8 12h8"/><path d="m16 20 2 2 4-4"/>',
+          align: '<line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="12" x2="9" y2="12"/><line x1="21" y1="18" x2="7" y2="18"/>',
+          hash: '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+          braces: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
+          key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+          doc: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+          pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+          lang: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+          msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+          home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+          bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+          star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+          starFill: '<polygon fill="currentColor" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+          upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+          chevLeft: '<path d="m15 18-6-6 6-6"/>',
+          arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+          sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>',
+          moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+        };
+        const icon = (name, size = 18) =>
+          `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+        // ============================================================
+        // 3. REGISTRY & APP STATE
+        // ============================================================
+        const CATEGORIES = [
+          { id: 'pdf-image', title: 'ابزارهای PDF و تصویر', short: 'PDF و تصویر', desc: 'تبدیل، ادغام، جداسازی، فشرده‌سازی و ویرایش فایل‌ها مستقیم داخل مرورگر.' },
+          { id: 'calculators', title: 'ابزارهای محاسباتی', short: 'محاسباتی', desc: 'محاسبه‌گر وام و اقساط، درصد و تخفیف، شاخص توده بدنی و تبدیل تاریخ شمسی و میلادی.' },
+          { id: 'converters', title: 'ابزارهای تبدیل واحد', short: 'تبدیل واحد', desc: 'تبدیل سریع واحدهای طول، وزن، دما، مساحت، حجم، سرعت، داده و عدد به حروف فارسی.' },
+          { id: 'text', title: 'ابزارهای متنی', short: 'متنی', desc: 'تحلیل و شمارش کلمات، استانداردسازی نیم‌فاصله فارسی، فرمت JSON و تولید رمز عبور امن.' },
+          { id: 'ai', title: 'ابزارهای هوش مصنوعی', short: 'هوش مصنوعی', desc: 'خلاصه‌سازی، ویرایش و بازنویسی، ترجمه هوشمند و نگارش حرفه‌ای متن‌های فارسی.' },
+        ];
+
+        const TOOLS = [
+          { id: 'image-to-pdf', title: 'تبدیل تصویر به PDF', desc: 'تبدیل چندین عکس JPG، PNG یا WebP به یک فایل PDF مرتب با امکان تغییر ترتیب و حاشیه.', cat: 'pdf-image', mode: 'آفلاین در مرورگر', icon: 'image', kw: 'pdf عکس تصویر اسکن jpg png' },
+          { id: 'merge-pdf', title: 'ادغام فایل‌های PDF', desc: 'چسباندن چند فایل PDF به یک فایل واحد با امکان جابه‌جایی ترتیب و مشاهده تعداد صفحات.', cat: 'pdf-image', mode: 'پردازش در مرورگر', icon: 'files', kw: 'pdf ادغام ترکیب چسباندن merge' },
+          { id: 'split-pdf', title: 'جدا کردن صفحات PDF', desc: 'استخراج بازه دلخواه از صفحات یک فایل PDF و چرخش صفحات انتخاب‌شده.', cat: 'pdf-image', mode: 'پردازش در مرورگر', icon: 'scissors', kw: 'pdf جدا کردن استخراج برش split' },
+          { id: 'pdf-to-image', title: 'تبدیل PDF به تصویر', desc: 'تبدیل صفحات PDF به عکس‌های باکیفیت PNG یا JPG و دانلود تکی یا یکجا (ZIP).', cat: 'pdf-image', mode: 'پردازش در مرورگر', icon: 'pdfOut', kw: 'pdf تصویر عکس png jpg zip' },
+          { id: 'image-compressor', title: 'فشرده‌سازی و تغییر اندازه تصویر', desc: 'کاهش حجم عکس‌ها با کنترل کیفیت و ابعاد، همراه با مقایسه دقیق حجم قبل و بعد.', cat: 'pdf-image', mode: 'آفلاین در مرورگر', icon: 'compress', kw: 'فشرده کاهش حجم ریسایز تصویر webp jpeg' },
+          { id: 'image-tools', title: 'ویرایش و تبدیل فرمت تصویر', desc: 'چرخش، قرینه‌سازی، روشنایی، کنتراست، سیاه‌وسفید و تبدیل فرمت PNG/JPG/WebP.', cat: 'pdf-image', mode: 'آفلاین در مرورگر', icon: 'sliders', kw: 'ویرایش چرخش فیلتر تبدیل فرمت تصویر' },
+
+          { id: 'loan-calculator', title: 'محاسبه‌گر وام و اقساط', desc: 'محاسبه قسط ماهانه، سود کل، مبلغ بازپرداخت و جدول کامل اقساط با خروجی CSV.', cat: 'calculators', mode: 'محاسبه آنی', icon: 'loan', kw: 'وام قسط سود بانک اقساط تومان' },
+          { id: 'percentage-calculator', title: 'محاسبه‌گر درصد و تخفیف', desc: 'محاسبه درصد از عدد، نسبت درصدی، درصد تغییر، قیمت بعد از تخفیف و مالیات.', cat: 'calculators', mode: 'محاسبه آنی', icon: 'percent', kw: 'درصد تخفیف مالیات فروشگاه ارزش افزوده' },
+          { id: 'bmi-calculator', title: 'محاسبه‌گر BMI و کالری روزانه', desc: 'محاسبه شاخص توده بدنی، محدوده وزن ایده‌آل و میزان کالری مورد نیاز روزانه.', cat: 'calculators', mode: 'محاسبه آنی', icon: 'heart', kw: 'bmi وزن قد سلامت کالری رژیم' },
+          { id: 'date-age-calculator', title: 'تبدیل تاریخ و محاسبه سن', desc: 'تبدیل دقیق تاریخ شمسی به میلادی و برعکس همراه با محاسبه سن دقیق و سالگرد بعدی.', cat: 'calculators', mode: 'محاسبه آنی', icon: 'calendar', kw: 'تاریخ شمسی میلادی سن تولد تقویم' },
+
+          { id: 'unit-converter', title: 'تبدیل واحدهای جامع', desc: 'تبدیل طول، وزن، دما، مساحت، حجم، سرعت و حجم داده دیجیتال با نمایش همه واحدها.', cat: 'converters', mode: 'محاسبه آنی', icon: 'swap', kw: 'تبدیل واحد متر کیلوگرم دما مساحت حجم سرعت بایت' },
+          { id: 'number-to-words', title: 'تبدیل عدد به حروف فارسی', desc: 'تبدیل آنی مبالغ و اعداد به حروف رسمی فارسی برای چک و فاکتور و تبدیل ارقام.', cat: 'converters', mode: 'محاسبه آنی', icon: 'spell', kw: 'عدد به حروف تومان ریال چک ارقام فارسی' },
+
+          { id: 'text-analyzer', title: 'شمارنده و تحلیلگر متن', desc: 'شمارش کلمات، کاراکتر، جمله، پاراگراف، زمان مطالعه و پرتکرارترین کلمات.', cat: 'text', mode: 'آفلاین در مرورگر', icon: 'align', kw: 'شمارش کلمه کاراکتر تحلیل متن زمان مطالعه' },
+          { id: 'persian-text-cleaner', title: 'استانداردساز و پاک‌ساز متن فارسی', desc: 'اصلاح ی و ک عربی، تنظیم نیم‌فاصله‌ها، تبدیل ارقام، حذف فاصله اضافه و مرتب‌سازی.', cat: 'text', mode: 'آفلاین در مرورگر', icon: 'hash', kw: 'نیم فاصله ویرایش متن پاکسازی عربی به فارسی' },
+          { id: 'json-formatter', title: 'ابزارهای JSON، Base64 و URL', desc: 'مرتب‌سازی و اعتبارسنجی JSON، فشرده‌سازی و کدگذاری/رمزگشایی UTF-8.', cat: 'text', mode: 'آفلاین در مرورگر', icon: 'braces', kw: 'json base64 url برنامه نویسی فرمت' },
+          { id: 'password-generator', title: 'تولیدکننده رمز عبور امن', desc: 'ساخت رمزهای تصادفی و مقاوم با تنظیم طول و نوع کاراکترها داخل مرورگر.', cat: 'text', mode: 'آفلاین در مرورگر', icon: 'key', kw: 'رمز عبور پسورد امنیت password' },
+
+          { id: 'ai-summarizer', title: 'خلاصه‌ساز هوشمند متن', desc: 'تبدیل متن‌ها و مقاله‌های طولانی به خلاصه کوتاه، بولت‌پوینت یا گزارش اجرایی.', cat: 'ai', mode: 'هوش مصنوعی', icon: 'doc', kw: 'هوش مصنوعی خلاصه مقاله گزارش ai' },
+          { id: 'ai-rewriter', title: 'ویرایشگر و بازنویس هوشمند', desc: 'غلط‌گیری املایی، اصلاح نگارش و بازنویسی متن با لحن رسمی، صمیمی یا بازاریابی.', cat: 'ai', mode: 'هوش مصنوعی', icon: 'pen', kw: 'هوش مصنوعی بازنویسی ویرایش غلط گیر لحن' },
+          { id: 'ai-translator', title: 'مترجم هوشمند چندزبانه', desc: 'ترجمه روان بین فارسی، انگلیسی، آلمانی، فرانسوی، عربی و ترکی با تنظیم لحن.', cat: 'ai', mode: 'هوش مصنوعی', icon: 'lang', kw: 'ترجمه مترجم انگلیسی فارسی هوش مصنوعی' },
+          { id: 'ai-assistant', title: 'نگارش ایمیل، ایده و استخراج وظایف', desc: 'تولید ایمیل اداری، پاسخ حرفه‌ای، تیتر، توضیح ساده مفاهیم یا استخراج کارهای جلسه.', cat: 'ai', mode: 'هوش مصنوعی', icon: 'msg', kw: 'ایمیل ایده تیتر دستیار وظایف هوش مصنوعی' },
+        ];
+
+        const STORAGE_FAV = 'abzarkhaneh_favorites_v1';
+        const STORAGE_REC = 'abzarkhaneh_recents_v1';
+        const STORAGE_THEME = 'abzarkhaneh_theme_v1';
+
+        const readList = (k) => {
+          try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; }
+          catch { return []; }
+        };
+        const writeStorage = (k, v) => {
+          try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch {}
+        };
+
+        const state = {
+          dark: localStorage.getItem(STORAGE_THEME) === 'dark',
+          category: 'all',
+          toolId: null,
+          query: '',
+          favorites: readList(STORAGE_FAV),
+          recents: readList(STORAGE_REC),
+        };
+
+        const catById = (id) => CATEGORIES.find((c) => c.id === id);
+        const toolById = (id) => TOOLS.find((t) => t.id === id);
+
+        function applyTheme() {
+          document.documentElement.classList.toggle('dark', state.dark);
+          writeStorage(STORAGE_THEME, state.dark ? 'dark' : 'light');
+          const btn = document.getElementById('themeToggleBtn');
+          btn.innerHTML = state.dark
+            ? `${icon('sun', 15)}<span class="hide-sm">حالت روشن</span>`
+            : `${icon('moon', 15)}<span class="hide-sm">حالت تاریک</span>`;
+        }
+
+        function closeDrawer() {
+          document.getElementById('sidebar').classList.remove('open');
+          document.getElementById('drawerBackdrop').classList.remove('open');
+        }
+        function openDrawer() {
+          document.getElementById('sidebar').classList.add('open');
+          document.getElementById('drawerBackdrop').classList.add('open');
+        }
+
+        function toggleFavorite(id) {
+          if (state.favorites.includes(id)) state.favorites = state.favorites.filter((x) => x !== id);
+          else state.favorites.push(id);
+          writeStorage(STORAGE_FAV, state.favorites);
+          renderShell();
+        }
+
+        function openTool(id) {
+          state.toolId = id;
+          state.recents = [id, ...state.recents.filter((x) => x !== id)].slice(0, 4);
+          writeStorage(STORAGE_REC, state.recents);
+          closeDrawer();
+          renderShell();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goCategory(cat) {
+          state.category = cat;
+          state.toolId = null;
+          closeDrawer();
+          renderShell();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function bindDropzone(el, opts, onFiles) {
+          const input = el.querySelector('input[type="file"]');
+          const btn = el.querySelector('.drop-pick-btn');
+          if (btn) btn.addEventListener('click', () => input.click());
+          input.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length) onFiles(Array.from(e.target.files));
+            input.value = '';
+          });
+          el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragging'); });
+          el.addEventListener('dragleave', () => el.classList.remove('dragging'));
+          el.addEventListener('drop', (e) => {
+            e.preventDefault(); el.classList.remove('dragging');
+            if (e.dataTransfer.files && e.dataTransfer.files.length) onFiles(Array.from(e.dataTransfer.files));
+          });
+        }
+        const dropzoneHtml = (accept, multiple, title, sub, btnLabel) => `
+          <div class="dropzone">
+            <input type="file" accept="${accept}" ${multiple ? 'multiple' : ''} class="hidden" />
+            <div class="drop-icon">${icon('upload', 20)}</div>
+            <p class="drop-title">${title}</p>
+            <p class="drop-sub">${sub}</p>
+            <button type="button" class="btn btn-dark drop-pick-btn">${btnLabel}</button>
+          </div>`;
+
+        // ============================================================
+        // 4. TOOL MOUNT FUNCTIONS
+        // ============================================================
+        const TOOL_MOUNTS = {
+          // --- IMAGE TO PDF (Zero Dependency) ---
+          'image-to-pdf'(root) {
+            let items = [], pageSize = 'a4', orientation = 'portrait', margin = 24, err = '';
+            const render = () => {
+              root.innerHTML = `<div class="stack">
+                ${dropzoneHtml('image/png,image/jpeg,image/webp', true, 'تصاویر خود را اینجا رها کنید یا انتخاب نمایید', 'پشتیبانی از JPG، PNG و WebP · ساخت PDF با کد داخلی بدون نیاز به اینترنت', 'افزودن تصویر')}
+                ${err ? `<div class="alert">${esc(err)}</div>` : ''}
+                ${items.length ? `
+                  <div class="controls-box grid-3">
+                    <label class="field"><span class="field-label">اندازه صفحه</span>
+                      <select class="select" id="i2pSize">
+                        <option value="a4" ${pageSize === 'a4' ? 'selected' : ''}>A4 استاندارد</option>
+                        <option value="letter" ${pageSize === 'letter' ? 'selected' : ''}>Letter</option>
+                        <option value="fit" ${pageSize === 'fit' ? 'selected' : ''}>مطابق ابعاد تصویر</option>
+                      </select>
+                    </label>
+                    <label class="field"><span class="field-label">جهت صفحه</span>
+                      <select class="select" id="i2pOrient" ${pageSize === 'fit' ? 'disabled' : ''}>
+                        <option value="portrait" ${orientation === 'portrait' ? 'selected' : ''}>عمودی</option>
+                        <option value="landscape" ${orientation === 'landscape' ? 'selected' : ''}>افقی</option>
+                      </select>
+                    </label>
+                    <label class="field"><span class="field-label tabular">حاشیه اطراف (${fmtFa(margin)} نقطه)</span>
+                      <input type="range" id="i2pMargin" min="0" max="64" step="4" value="${margin}" />
+                    </label>
+                  </div>
+                  <div class="list-box">
+                    ${items.map((it, idx) => `<div class="list-row">
+                      <span class="tabular" style="width:24px;text-align:center;font-size:12px;color:var(--text-muted)">${fmtFa(idx + 1)}</span>
+                      <img src="${it.url}" alt="${esc(it.file.name)}" class="list-thumb" />
+                      <div class="list-info"><p class="list-name" dir="ltr">${esc(it.file.name)}</p><p class="list-meta">${fmtBytes(it.file.size)}</p></div>
+                      <div class="row-wrap">
+                        <button type="button" class="btn-icon" data-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="بالا">↑</button>
+                        <button type="button" class="btn-icon" data-down="${idx}" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="پایین">↓</button>
+                        <button type="button" class="btn-icon" data-del="${idx}" aria-label="حذف">✕</button>
+                      </div>
+                    </div>`).join('')}
+                  </div>
+                  <div class="row-between">
+                    <button type="button" class="btn" id="i2pClear">پاک کردن لیست</button>
+                    <button type="button" class="btn btn-primary" id="i2pBuild">ساخت و دانلود PDF (${fmtFa(items.length)} تصویر)</button>
+                  </div>` : ''}
+              </div>`;
+
+              bindDropzone(root.querySelector('.dropzone'), {}, (files) => {
+                err = '';
+                const valid = files.filter((f) => f.type.startsWith('image/'));
+                if (!valid.length) { err = 'لطفاً فقط فایل تصویری انتخاب کنید.'; render(); return; }
+                valid.forEach((file) => items.push({ file, url: URL.createObjectURL(file) }));
+                render();
+              });
+              if (!items.length) return;
+              root.querySelector('#i2pSize').onchange = (e) => { pageSize = e.target.value; render(); };
+              root.querySelector('#i2pOrient').onchange = (e) => { orientation = e.target.value; render(); };
+              root.querySelector('#i2pMargin').oninput = (e) => { margin = Number(e.target.value); e.target.previousElementSibling.textContent = `حاشیه اطراف (${fmtFa(margin)} نقطه)`; };
+              root.querySelectorAll('[data-up]').forEach((b) => b.onclick = () => { const i = Number(b.dataset.up); [items[i - 1], items[i]] = [items[i], items[i - 1]]; render(); });
+              root.querySelectorAll('[data-down]').forEach((b) => b.onclick = () => { const i = Number(b.dataset.down); [items[i + 1], items[i]] = [items[i], items[i + 1]]; render(); });
+              root.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { const i = Number(b.dataset.del); URL.revokeObjectURL(items[i].url); items.splice(i, 1); render(); });
+              root.querySelector('#i2pClear').onclick = () => { items.forEach((x) => URL.revokeObjectURL(x.url)); items = []; err = ''; render(); };
+              root.querySelector('#i2pBuild').onclick = async () => {
+                const btn = root.querySelector('#i2pBuild');
+                btn.disabled = true; btn.textContent = 'در حال ساخت PDF...';
+                try {
+                  const pages = [];
+                  for (const it of items) {
+                    const bm = await createImageBitmap(it.file);
+                    const c = document.createElement('canvas');
+                    c.width = bm.width; c.height = bm.height;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+                    ctx.drawImage(bm, 0, 0); bm.close();
+                    const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
+                    const bytes = new Uint8Array(await blob.arrayBuffer());
+                    if (pageSize === 'fit') {
+                      pages.push({ imgW: c.width, imgH: c.height, pageW: c.width + margin * 2, pageH: c.height + margin * 2, drawW: c.width, drawH: c.height, x: margin, y: margin, bytes });
+                    } else {
+                      const bw = pageSize === 'a4' ? 595.28 : 612;
+                      const bh = pageSize === 'a4' ? 841.89 : 792;
+                      const pw = orientation === 'portrait' ? bw : bh;
+                      const ph = orientation === 'portrait' ? bh : bw;
+                      const aw = Math.max(40, pw - margin * 2), ah = Math.max(40, ph - margin * 2);
+                      const sc = Math.min(aw / c.width, ah / c.height);
+                      const dw = c.width * sc, dh = c.height * sc;
+                      pages.push({ imgW: c.width, imgH: c.height, pageW: pw, pageH: ph, drawW: dw, drawH: dh, x: (pw - dw) / 2, y: (ph - dh) / 2, bytes });
+                    }
+                  }
+                  downloadBlob(buildPdfFromJpegs(pages), 'abzarkhaneh-images.pdf');
+                } catch (e) { err = e.message || 'ساخت فایل PDF ناموفق بود.'; }
+                render();
+              };
+            };
+            render();
+          },
+
+          // --- MERGE PDF (lazy pdf-lib CDN) ---
+          'merge-pdf'(root) {
+            let items = [], err = '', busy = false;
+            const render = () => {
+              const total = items.reduce((a, b) => a + b.pages, 0);
+              root.innerHTML = `<div class="stack">
+                ${dropzoneHtml('application/pdf,.pdf', true, 'فایل‌های PDF را برای ادغام انتخاب یا رها کنید', 'فایل‌ها بدون ارسال به سرور داخل مرورگر ترکیب می‌شوند', 'افزودن PDF')}
+                ${err ? `<div class="alert">${esc(err)}</div>` : ''}
+                ${items.length ? `
+                  <div class="list-box">${items.map((it, idx) => `<div class="list-row">
+                    <span class="tabular" style="width:24px;text-align:center;font-size:12px;color:var(--text-muted)">${fmtFa(idx + 1)}</span>
+                    <div class="list-info"><p class="list-name" dir="ltr">${esc(it.file.name)}</p><p class="list-meta">${fmtFa(it.pages)} صفحه · ${fmtBytes(it.file.size)}</p></div>
+                    <div class="row-wrap">
+                      <button type="button" class="btn-icon" data-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                      <button type="button" class="btn-icon" data-down="${idx}" ${idx === items.length - 1 ? 'disabled' : ''}>↓</button>
+                      <button type="button" class="btn-icon" data-del="${idx}">✕</button>
+                    </div>
+                  </div>`).join('')}</div>
+                  <div class="row-between">
+                    <span style="font-size:13px;color:var(--text-muted)" class="tabular">مجموع: ${fmtFa(items.length)} فایل · ${fmtFa(total)} صفحه</span>
+                    <div class="row-wrap">
+                      <button type="button" class="btn" id="mpClear">پاک کردن</button>
+                      <button type="button" class="btn btn-primary" id="mpRun" ${items.length < 2 || busy ? 'disabled' : ''}>${busy ? 'در حال ادغام...' : 'ادغام و دانلود PDF'}</button>
+                    </div>
+                  </div>` : ''}
+              </div>`;
+              bindDropzone(root.querySelector('.dropzone'), {}, async (files) => {
+                err = '';
+                try {
+                  await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+                  for (const f of files) {
+                    if (!f.name.toLowerCase().endsWith('.pdf') && f.type !== 'application/pdf') continue;
+                    const doc = await window.PDFLib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+                    items.push({ file: f, pages: doc.getPageCount() });
+                  }
+                } catch (e) { err = e.message || 'خواندن فایل PDF ناموفق بود.'; }
+                render();
+              });
+              if (!items.length) return;
+              root.querySelectorAll('[data-up]').forEach((b) => b.onclick = () => { const i = Number(b.dataset.up); [items[i - 1], items[i]] = [items[i], items[i - 1]]; render(); });
+              root.querySelectorAll('[data-down]').forEach((b) => b.onclick = () => { const i = Number(b.dataset.down); [items[i + 1], items[i]] = [items[i], items[i + 1]]; render(); });
+              root.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { items.splice(Number(b.dataset.del), 1); render(); });
+              root.querySelector('#mpClear').onclick = () => { items = []; err = ''; render(); };
+              root.querySelector('#mpRun').onclick = async () => {
+                busy = true; err = ''; render();
+                try {
+                  const merged = await window.PDFLib.PDFDocument.create();
+                  for (const it of items) {
+                    const d = await window.PDFLib.PDFDocument.load(await it.file.arrayBuffer());
+                    const copied = await merged.copyPages(d, d.getPageIndices());
+                    copied.forEach((p) => merged.addPage(p));
+                  }
+                  const bytes = await merged.save();
+                  downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'abzarkhaneh-merged.pdf');
+                } catch { err = 'ادغام فایل‌ها ناموفق بود. مطمئن شوید فایل‌ها رمزگذاری نشده باشند.'; }
+                busy = false; render();
+              };
+            };
+            render();
+          },
+
+          // --- SPLIT PDF (lazy pdf-lib CDN) ---
+          'split-pdf'(root) {
+            let file = null, pageCount = 0, range = '', rot = 0, err = '', busy = false;
+            const parseRanges = (str, max) => {
+              const s = toEn(str).replace(/،/g, ',').trim();
+              const set = new Set();
+              for (const tok of s.split(',')) {
+                const t = tok.trim(); if (!t) continue;
+                if (t.includes('-')) {
+                  const [a, b] = t.split('-').map((x) => Number(x.trim()));
+                  if (!Number.isInteger(a) || !Number.isInteger(b)) throw new Error('بازه صفحات نامعتبر است.');
+                  for (let i = Math.max(1, Math.min(a, b)); i <= Math.min(max, Math.max(a, b)); i++) set.add(i - 1);
+                } else {
+                  const n = Number(t);
+                  if (!Number.isInteger(n) || n < 1 || n > max) throw new Error(`صفحه ${n} خارج از محدوده است.`);
+                  set.add(n - 1);
+                }
+              }
+              return Array.from(set).sort((a, b) => a - b);
+            };
+            const render = () => {
+              root.innerHTML = `<div class="stack">
+                ${!file ? dropzoneHtml('application/pdf,.pdf', false, 'فایل PDF را برای استخراج یا چرخش صفحات انتخاب کنید', 'مثال: استخراج صفحات ۱ تا ۳ و صفحه ۵', 'انتخاب PDF') : `
+                  <div class="controls-box row-between">
+                    <div><p class="list-name" dir="ltr">${esc(file.name)}</p><p class="list-meta">${fmtFa(pageCount)} صفحه · ${fmtBytes(file.size)}</p></div>
+                    <button type="button" class="btn btn-sm" id="spReset">تغییر فایل</button>
+                  </div>
+                  <div class="grid-2">
+                    <label class="field"><span class="field-label">صفحات مورد نظر (مثال: 1-3, 5)</span>
+                      <input type="text" dir="ltr" id="spRange" class="input mono" value="${esc(range)}" />
+                      <span class="field-hint">شماره بین ۱ تا ${fmtFa(pageCount)} مجاز است.</span>
+                    </label>
+                    <label class="field"><span class="field-label">چرخش صفحات</span>
+                      <select id="spRot" class="select">
+                        <option value="0" ${rot === 0 ? 'selected' : ''}>بدون چرخش</option>
+                        <option value="90" ${rot === 90 ? 'selected' : ''}>۹۰ درجه ساعتگرد</option>
+                        <option value="180" ${rot === 180 ? 'selected' : ''}>۱۸۰ درجه</option>
+                        <option value="270" ${rot === 270 ? 'selected' : ''}>۲۷۰ درجه ساعتگرد</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div><button type="button" class="btn btn-primary" id="spRun" ${busy ? 'disabled' : ''}>${busy ? 'در حال استخراج...' : 'استخراج و دانلود PDF'}</button></div>
+                `}
+                ${err ? `<div class="alert">${esc(err)}</div>` : ''}
+              </div>`;
+              if (!file) {
+                bindDropzone(root.querySelector('.dropzone'), {}, async (files) => {
+                  err = '';
+                  try {
+                    await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+                    const d = await window.PDFLib.PDFDocument.load(await files[0].arrayBuffer());
+                    file = files[0]; pageCount = d.getPageCount(); range = `1-${Math.min(pageCount, 3)}`;
+                  } catch (e) { err = e.message || 'باز کردن PDF ناموفق بود.'; }
+                  render();
+                });
+              } else {
+                root.querySelector('#spReset').onclick = () => { file = null; pageCount = 0; err = ''; render(); };
+                root.querySelector('#spRange').oninput = (e) => range = e.target.value;
+                root.querySelector('#spRot').onchange = (e) => rot = Number(e.target.value);
+                root.querySelector('#spRun').onclick = async () => {
+                  busy = true; err = ''; render();
+                  try {
+                    const idxs = parseRanges(range, pageCount);
+                    if (!idxs.length) throw new Error('حداقل یک صفحه انتخاب کنید.');
+                    const src = await window.PDFLib.PDFDocument.load(await file.arrayBuffer());
+                    const dest = await window.PDFLib.PDFDocument.create();
+                    const copied = await dest.copyPages(src, idxs);
+                    copied.forEach((p) => {
+                      if (rot) p.setRotation(window.PDFLib.degrees((p.getRotation().angle + rot) % 360));
+                      dest.addPage(p);
+                    });
+                    const bytes = await dest.save();
+                    downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'extracted-' + file.name);
+                  } catch (e) { err = e.message || 'استخراج ناموفق بود.'; }
+                  busy = false; render();
+                };
+              }
+            };
+            render();
+          },
+
+          // --- PDF TO IMAGE (lazy pdf.js + JSZip CDN) ---
+          'pdf-to-image'(root) {
+            let file = null, pages = [], format = 'image/png', scale = 1.5, err = '', status = '';
+            const process = async () => {
+              if (!file) return;
+              err = ''; pages = []; status = 'در حال بارگذاری موتور PDF...'; render();
+              try {
+                await loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+                const pdfjs = window.pdfjsLib;
+                pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+                const total = Math.min(pdf.numPages, 20);
+                for (let i = 1; i <= total; i++) {
+                  status = `در حال تبدیل صفحه ${fmtFa(i)} از ${fmtFa(total)}...`; render();
+                  const page = await pdf.getPage(i);
+                  const vp = page.getViewport({ scale });
+                  const c = document.createElement('canvas');
+                  c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+                  const ctx = c.getContext('2d');
+                  if (format === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
+                  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+                  const blob = await new Promise((res) => c.toBlob(res, format, 0.92));
+                  pages.push({ num: i, blob, url: c.toDataURL(format, 0.92) });
+                }
+                if (pdf.numPages > 20) err = `برای حفظ سرعت، ۲۰ صفحه اول از ${fmtFa(pdf.numPages)} صفحه تبدیل شد.`;
+              } catch (e) { err = e.message || 'تبدیل PDF به تصویر ناموفق بود.'; }
+              status = ''; render();
+            };
+            const render = () => {
+              const ext = format === 'image/png' ? 'png' : 'jpg';
+              root.innerHTML = `<div class="stack">
+                <div class="controls-box grid-2">
+                  <label class="field"><span class="field-label">فرمت خروجی</span>
+                    <select class="select" id="p2iFmt">
+                      <option value="image/png" ${format === 'image/png' ? 'selected' : ''}>PNG (شفاف برای متن)</option>
+                      <option value="image/jpeg" ${format === 'image/jpeg' ? 'selected' : ''}>JPG (حجم کمتر)</option>
+                    </select>
+                  </label>
+                  <label class="field"><span class="field-label">کیفیت و مقیاس</span>
+                    <select class="select" id="p2iScale">
+                      <option value="1" ${scale === 1 ? 'selected' : ''}>معمولی (1x)</option>
+                      <option value="1.5" ${scale === 1.5 ? 'selected' : ''}>بالا (1.5x)</option>
+                      <option value="2" ${scale === 2 ? 'selected' : ''}>بسیار بالا (2x)</option>
+                    </select>
+                  </label>
+                </div>
+                ${!file ? dropzoneHtml('application/pdf,.pdf', false, 'فایل PDF را برای تبدیل صفحات به عکس انتخاب کنید', 'امکان دانلود تکی یا یکجا (ZIP)', 'انتخاب PDF') : `
+                  <div class="controls-box row-between">
+                    <div><p class="list-name" dir="ltr">${esc(file.name)}</p><p class="list-meta">${fmtBytes(file.size)}</p></div>
+                    <div class="row-wrap">
+                      <button type="button" class="btn btn-sm" id="p2iReset">تغییر فایل</button>
+                      ${pages.length > 1 ? `<button type="button" class="btn btn-primary btn-sm" id="p2iZip">دانلود همه (ZIP)</button>` : ''}
+                    </div>
+                  </div>`}
+                ${status ? `<div class="alert alert-info">${esc(status)}</div>` : ''}
+                ${err ? `<div class="alert alert-warn">${esc(err)}</div>` : ''}
+                ${pages.length ? `<div class="pdf-pages-grid">${pages.map((p) => `<div class="pdf-page-card">
+                  <div class="pdf-page-img"><img src="${p.url}" alt="صفحه ${fmtFa(p.num)}" /></div>
+                  <div class="pdf-page-foot">
+                    <span class="tabular">صفحه ${fmtFa(p.num)} · ${fmtBytes(p.blob.size)}</span>
+                    <button type="button" class="btn btn-sm" data-dl="${p.num}">دانلود</button>
+                  </div>
+                </div>`).join('')}</div>` : ''}
+              </div>`;
+              root.querySelector('#p2iFmt').onchange = (e) => { format = e.target.value; if (file) process(); };
+              root.querySelector('#p2iScale').onchange = (e) => { scale = Number(e.target.value); if (file) process(); };
+              if (!file) {
+                bindDropzone(root.querySelector('.dropzone'), {}, (files) => { file = files[0]; process(); });
+              } else {
+                root.querySelector('#p2iReset').onclick = () => { file = null; pages = []; err = ''; render(); };
+                const z = root.querySelector('#p2iZip');
+                if (z) z.onclick = async () => {
+                  try {
+                    await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+                    const zip = new window.JSZip();
+                    pages.forEach((p) => zip.file(`page-${String(p.num).padStart(2, '0')}.${ext}`, p.blob));
+                    downloadBlob(await zip.generateAsync({ type: 'blob' }), 'pdf-images.zip');
+                  } catch (e) { err = e.message; render(); }
+                };
+                root.querySelectorAll('[data-dl]').forEach((b) => b.onclick = () => {
+                  const p = pages.find((x) => x.num === Number(b.dataset.dl));
+                  if (p) downloadBlob(p.blob, `page-${p.num}.${ext}`);
+                });
+              }
+            };
+            render();
+          },
+
+          // --- IMAGE COMPRESSOR (100% Native) ---
+          'image-compressor'(root) {
+            let file = null, origUrl = '', ow = 0, oh = 0, w = 0, h = 0, keep = true, q = 80, fmt = 'image/webp', outBlob = null, outUrl = '', err = '';
+            const recompute = async () => {
+              if (!file || !ow) return;
+              const bm = await createImageBitmap(file);
+              const tw = Math.max(16, w || ow);
+              const th = keep ? Math.max(1, Math.round((tw * oh) / ow)) : Math.max(16, h || oh);
+              const c = document.createElement('canvas'); c.width = tw; c.height = th;
+              const ctx = c.getContext('2d');
+              if (fmt === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, tw, th); }
+              ctx.drawImage(bm, 0, 0, tw, th); bm.close();
+              const blob = await new Promise((res) => c.toBlob(res, fmt, fmt === 'image/png' ? undefined : q / 100));
+              if (!blob) return;
+              if (outUrl) URL.revokeObjectURL(outUrl);
+              outBlob = blob; outUrl = URL.createObjectURL(blob);
+              const saved = Math.round(((file.size - blob.size) / file.size) * 100);
+              const info = root.querySelector('#icOutInfo');
+              const img = root.querySelector('#icOutImg');
+              if (info) info.textContent = `${fmtFa(tw)}×${fmtFa(th)} · ${fmtBytes(blob.size)}${saved > 0 ? ` (${fmtFa(saved)}٪ کمتر)` : ''}`;
+              if (img) img.src = outUrl;
+              const dl = root.querySelector('#icDl');
+              if (dl) dl.disabled = false;
+            };
+            const render = () => {
+              root.innerHTML = `<div class="stack">
+                ${!file ? dropzoneHtml('image/*', false, 'تصویر خود را برای فشرده‌سازی و تغییر اندازه انتخاب کنید', 'مقایسه زنده حجم قبل و بعد · کاملاً آفلاین داخل مرورگر', 'انتخاب تصویر') : `
+                  <div class="controls-box grid-4">
+                    <label class="field"><span class="field-label">فرمت خروجی</span>
+                      <select id="icFmt" class="select">
+                        <option value="image/webp" ${fmt === 'image/webp' ? 'selected' : ''}>WebP (کم‌حجم‌ترین)</option>
+                        <option value="image/jpeg" ${fmt === 'image/jpeg' ? 'selected' : ''}>JPEG</option>
+                        <option value="image/png" ${fmt === 'image/png' ? 'selected' : ''}>PNG</option>
+                      </select>
+                    </label>
+                    <label class="field"><span class="field-label tabular" id="icQLbl">کیفیت (${fmtFa(q)}٪)</span>
+                      <input type="range" id="icQ" min="10" max="100" step="5" value="${q}" ${fmt === 'image/png' ? 'disabled' : ''} />
+                    </label>
+                    <label class="field"><span class="field-label">عرض (پیکسل)</span>
+                      <input type="number" dir="ltr" id="icW" class="input mono" value="${w}" min="16" />
+                    </label>
+                    <label class="field"><span class="field-label">ارتفاع (پیکسل)</span>
+                      <input type="number" dir="ltr" id="icH" class="input mono" value="${keep ? Math.round((w * oh) / ow) : h}" min="16" ${keep ? 'disabled' : ''} />
+                    </label>
+                  </div>
+                  <div class="row-between">
+                    <label class="check-label"><input type="checkbox" id="icKeep" ${keep ? 'checked' : ''} /><span>حفظ نسبت تصویر</span></label>
+                    <div class="row-wrap">
+                      <button type="button" class="btn" id="icReset">تصویر جدید</button>
+                      <button type="button" class="btn btn-primary" id="icDl" disabled>دانلود تصویر بهینه‌شده</button>
+                    </div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="stat-card"><div class="row-between" style="margin-bottom:8px;"><span style="font-weight:600;font-size:13px">تصویر اصلی</span><span class="field-hint tabular">${fmtFa(ow)}×${fmtFa(oh)} · ${fmtBytes(file.size)}</span></div><div class="preview-box"><img src="${origUrl}" alt="تصویر اصلی" /></div></div>
+                    <div class="stat-card"><div class="row-between" style="margin-bottom:8px;"><span style="font-weight:600;font-size:13px">خروجی بهینه‌شده</span><span id="icOutInfo" class="field-hint tabular">در حال محاسبه...</span></div><div class="preview-box"><img id="icOutImg" alt="خروجی بهینه‌شده" /></div></div>
+                  </div>
+                `}
+                ${err ? `<div class="alert">${esc(err)}</div>` : ''}
+              </div>`;
+              if (!file) {
+                bindDropzone(root.querySelector('.dropzone'), {}, async (files) => {
+                  const f = files[0];
+                  if (!f.type.startsWith('image/')) { err = 'لطفاً یک تصویر معتبر انتخاب کنید.'; render(); return; }
+                  const bm = await createImageBitmap(f);
+                  file = f; ow = bm.width; oh = bm.height; w = ow; h = oh; bm.close();
+                  origUrl = URL.createObjectURL(f); err = ''; render(); recompute();
+                });
+              } else {
+                root.querySelector('#icFmt').onchange = (e) => { fmt = e.target.value; render(); recompute(); };
+                root.querySelector('#icQ').oninput = (e) => { q = Number(e.target.value); root.querySelector('#icQLbl').textContent = `کیفیت (${fmtFa(q)}٪)`; recompute(); };
+                root.querySelector('#icW').oninput = (e) => { w = Number(e.target.value) || ow; if (keep) root.querySelector('#icH').value = Math.round((w * oh) / ow); recompute(); };
+                root.querySelector('#icH').oninput = (e) => { h = Number(e.target.value) || oh; recompute(); };
+                root.querySelector('#icKeep').onchange = (e) => { keep = e.target.checked; render(); recompute(); };
+                root.querySelector('#icReset').onclick = () => { URL.revokeObjectURL(origUrl); if (outUrl) URL.revokeObjectURL(outUrl); file = null; outBlob = null; render(); };
+                root.querySelector('#icDl').onclick = () => {
+                  if (!outBlob) return;
+                  const ext = fmt === 'image/jpeg' ? 'jpg' : fmt === 'image/webp' ? 'webp' : 'png';
+                  downloadBlob(outBlob, file.name.replace(/\.[^.]+$/, '') + `-optimized.${ext}`);
+                };
+              }
+            };
+            render();
+          },
+
+          // --- IMAGE EDITOR (100% Native Canvas) ---
+          'image-tools'(root) {
+            let file = null, img = null, rot = 0, fx = false, fy = false, br = 100, ct = 100, gray = false, fmt = 'image/png';
+            const draw = () => {
+              const c = root.querySelector('#ieCanvas');
+              if (!c || !img) return;
+              const swap = rot % 180 !== 0;
+              c.width = swap ? img.naturalHeight : img.naturalWidth;
+              c.height = swap ? img.naturalWidth : img.naturalHeight;
+              const ctx = c.getContext('2d');
+              ctx.clearRect(0, 0, c.width, c.height);
+              if (fmt === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
+              ctx.save();
+              ctx.translate(c.width / 2, c.height / 2);
+              ctx.rotate((rot * Math.PI) / 180);
+              ctx.scale(fx ? -1 : 1, fy ? -1 : 1);
+              ctx.filter = `brightness(${br}%) contrast(${ct}%)${gray ? ' grayscale(100%)' : ''}`;
+              ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+              ctx.restore();
+            };
+            const render = () => {
+              root.innerHTML = `<div class="stack">
+                ${!file ? dropzoneHtml('image/*', false, 'تصویر خود را برای ویرایش سریع و تبدیل فرمت انتخاب کنید', 'چرخش، قرینه‌سازی، روشنایی، کنتراست، سیاه‌وسفید و تبدیل فرمت', 'انتخاب تصویر') : `
+                  <div class="grid-3">
+                    <div class="controls-box stack">
+                      <div class="grid-2">
+                        <button type="button" class="btn btn-sm" id="ieRotR">چرخش ۹۰°</button>
+                        <button type="button" class="btn btn-sm" id="ieRotL">برعکس ۹۰°</button>
+                        <button type="button" class="btn btn-sm" id="ieFx">قرینه افقی</button>
+                        <button type="button" class="btn btn-sm" id="ieFy">قرینه عمودی</button>
+                      </div>
+                      <label class="field"><span class="field-label tabular" id="ieBrL">روشنایی: ${fmtFa(br)}٪</span><input type="range" id="ieBr" min="40" max="180" value="${br}" /></label>
+                      <label class="field"><span class="field-label tabular" id="ieCtL">کنتراست: ${fmtFa(ct)}٪</span><input type="range" id="ieCt" min="40" max="180" value="${ct}" /></label>
+                      <label class="check-label"><input type="checkbox" id="ieGray" ${gray ? 'checked' : ''} /><span>سیاه‌وسفید</span></label>
+                      <label class="field"><span class="field-label">فرمت خروجی</span>
+                        <select id="ieFmt" class="select">
+                          <option value="image/png" ${fmt === 'image/png' ? 'selected' : ''}>PNG</option>
+                          <option value="image/jpeg" ${fmt === 'image/jpeg' ? 'selected' : ''}>JPG</option>
+                          <option value="image/webp" ${fmt === 'image/webp' ? 'selected' : ''}>WebP</option>
+                        </select>
+                      </label>
+                      <button type="button" class="btn btn-primary" id="ieDl">دانلود تصویر</button>
+                      <div class="row-wrap">
+                        <button type="button" class="btn btn-sm" id="ieResetF" style="flex:1">بازنشانی</button>
+                        <button type="button" class="btn btn-sm" id="ieNew" style="flex:1">تصویر جدید</button>
+                      </div>
+                    </div>
+                    <div class="preview-box" style="grid-column: span 2"><canvas id="ieCanvas"></canvas></div>
+                  </div>`}
+              </div>`;
+              if (!file) {
+                bindDropzone(root.querySelector('.dropzone'), {}, (files) => {
+                  const f = files[0]; if (!f.type.startsWith('image/')) return;
+                  const url = URL.createObjectURL(f);
+                  const im = new Image();
+                  im.onload = () => { img = im; file = f; rot = 0; fx = false; fy = false; br = 100; ct = 100; gray = false; URL.revokeObjectURL(url); render(); draw(); };
+                  im.src = url;
+                });
+              } else {
+                draw();
+                root.querySelector('#ieRotR').onclick = () => { rot = (rot + 90) % 360; draw(); };
+                root.querySelector('#ieRotL').onclick = () => { rot = (rot + 270) % 360; draw(); };
+                root.querySelector('#ieFx').onclick = () => { fx = !fx; draw(); };
+                root.querySelector('#ieFy').onclick = () => { fy = !fy; draw(); };
+                root.querySelector('#ieBr').oninput = (e) => { br = Number(e.target.value); root.querySelector('#ieBrL').textContent = `روشنایی: ${fmtFa(br)}٪`; draw(); };
+                root.querySelector('#ieCt').oninput = (e) => { ct = Number(e.target.value); root.querySelector('#ieCtL').textContent = `کنتراست: ${fmtFa(ct)}٪`; draw(); };
+                root.querySelector('#ieGray').onchange = (e) => { gray = e.target.checked; draw(); };
+                root.querySelector('#ieFmt').onchange = (e) => { fmt = e.target.value; draw(); };
+                root.querySelector('#ieResetF').onclick = () => { rot = 0; fx = false; fy = false; br = 100; ct = 100; gray = false; render(); draw(); };
+                root.querySelector('#ieNew').onclick = () => { file = null; img = null; render(); };
+                root.querySelector('#ieDl').onclick = () => {
+                  const c = root.querySelector('#ieCanvas');
+                  const ext = fmt === 'image/jpeg' ? 'jpg' : fmt === 'image/webp' ? 'webp' : 'png';
+                  c.toBlob((b) => b && downloadBlob(b, file.name.replace(/\.[^.]+$/, '') + `-edited.${ext}`), fmt, 0.92);
+                };
+              }
+            };
+            render();
+          },
+
+          // --- LOAN CALCULATOR ---
+          'loan-calculator'(root) {
+            let amt = '500000000', rate = '23', term = '36', unit = 'months', cur = 'تومان', full = false;
+            const calc = () => {
+              const P = parseNum(amt), ar = parseNum(rate), rt = parseNum(term);
+              const n = unit === 'years' ? Math.round(rt * 12) : Math.round(rt);
+              if (!Number.isFinite(P) || P <= 0 || !Number.isFinite(ar) || ar < 0 || !Number.isFinite(n) || n <= 0 || n > 600) return null;
+              const r = ar / 100 / 12;
+              const pay = r === 0 ? P / n : (P * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1);
+              const rows = []; let bal = P;
+              for (let m = 1; m <= n; m++) {
+                const intr = bal * r, prin = pay - intr;
+                bal = Math.max(0, bal - prin);
+                rows.push({ m, pay, prin, intr, bal });
+              }
+              return { P, n, pay, total: pay * n, interest: pay * n - P, rows };
+            };
+            const updateOut = () => {
+              const res = calc();
+              const box = root.querySelector('#loanOut');
+              const words = root.querySelector('#loanWords');
+              if (words) words.textContent = res ? `${numberToWords(Math.round(res.P))} ${cur}` : '';
+              if (!res) { box.innerHTML = '<div class="alert alert-info">مقادیر عددی معتبر وارد کنید (حداکثر ۶۰۰ ماه).</div>'; return; }
+              const show = full ? res.rows : res.rows.slice(0, 12);
+              box.innerHTML = `<div class="stack">
+                <div class="grid-3">
+                  <div class="stat-card"><p class="stat-label">قسط ماهانه</p><p class="stat-value accent">${fmtFa(Math.round(res.pay))}</p><p class="stat-sub">${cur}</p></div>
+                  <div class="stat-card"><p class="stat-label">مجموع سود</p><p class="stat-value">${fmtFa(Math.round(res.interest))}</p><p class="stat-sub">${fmtFa((res.interest / res.P) * 100, 1)}٪ مبلغ وام</p></div>
+                  <div class="stat-card"><p class="stat-label">کل بازپرداخت</p><p class="stat-value">${fmtFa(Math.round(res.total))}</p><p class="stat-sub tabular">طی ${fmtFa(res.n)} قسط</p></div>
+                </div>
+                <div class="row-between"><span class="section-heading" style="margin:0">جدول اقساط</span><button type="button" class="btn btn-sm" id="loanCsv">دانلود اکسل (CSV)</button></div>
+                <div class="table-wrap"><table>
+                  <thead><tr><th>قسط</th><th>مبلغ قسط</th><th>اصل پول</th><th>سود</th><th>مانده بدهی</th></tr></thead>
+                  <tbody>${show.map((r) => `<tr><td>${fmtFa(r.m)}</td><td>${fmtFa(Math.round(r.pay))}</td><td style="color:var(--success)">${fmtFa(Math.round(r.prin))}</td><td>${fmtFa(Math.round(r.intr))}</td><td>${fmtFa(Math.round(r.bal))}</td></tr>`).join('')}</tbody>
+                </table></div>
+                ${res.rows.length > 12 ? `<div><button type="button" class="back-link" id="loanMore">${full ? 'نمایش ۱۲ قسط اول' : `نمایش تمام ${fmtFa(res.rows.length)} قسط`}</button></div>` : ''}
+              </div>`;
+              box.querySelector('#loanCsv').onclick = () => {
+                const csv = '\uFEFF' + [`شماره قسط,مبلغ قسط (${cur}),اصل (${cur}),سود (${cur}),مانده (${cur})`, ...res.rows.map((r) => `${r.m},${Math.round(r.pay)},${Math.round(r.prin)},${Math.round(r.intr)},${Math.round(r.bal)}`)].join('\n');
+                downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'loan-schedule.csv');
+              };
+              const more = box.querySelector('#loanMore');
+              if (more) more.onclick = () => { full = !full; updateOut(); };
+            };
+            root.innerHTML = `<div class="stack">
+              <div class="controls-box grid-4">
+                <label class="field" style="grid-column: span 2"><span class="row-between"><span class="field-label">مبلغ وام (${cur})</span><select id="loanCur" class="select" style="width:auto;padding:3px 8px;font-size:12px"><option value="تومان">تومان</option><option value="ریال">ریال</option></select></span>
+                  <input type="text" dir="ltr" id="loanAmt" class="input mono tabular" value="${amt}" />
+                  <span class="field-hint" id="loanWords"></span>
+                </label>
+                <label class="field"><span class="field-label">سود سالانه (٪)</span><input type="text" dir="ltr" id="loanRate" class="input mono tabular" value="${rate}" /></label>
+                <label class="field"><span class="field-label">مدت</span>
+                  <div style="display:flex;gap:8px"><input type="text" dir="ltr" id="loanTerm" class="input mono tabular" value="${term}" /><select id="loanUnit" class="select" style="width:86px"><option value="months">ماه</option><option value="years">سال</option></select></div>
+                </label>
+              </div>
+              <div id="loanOut"></div>
+            </div>`;
+            root.querySelector('#loanAmt').oninput = (e) => { amt = e.target.value; updateOut(); };
+            root.querySelector('#loanRate').oninput = (e) => { rate = e.target.value; updateOut(); };
+            root.querySelector('#loanTerm').oninput = (e) => { term = e.target.value; updateOut(); };
+            root.querySelector('#loanUnit').onchange = (e) => { unit = e.target.value; updateOut(); };
+            root.querySelector('#loanCur').onchange = (e) => { cur = e.target.value; updateOut(); };
+            updateOut();
+          },
+
+          // --- PERCENTAGE CALCULATOR ---
+          'percentage-calculator'(root) {
+            let mode = 'discount', a = '1500000', b = '25', tax = '10';
+            const calc = () => {
+              const na = parseNum(a), nb = parseNum(b), nt = parseNum(tax) || 0;
+              const box = root.querySelector('#pctOut');
+              if (!Number.isFinite(na) || !Number.isFinite(nb)) { box.innerHTML = '<div class="alert alert-info">مقادیر عددی معتبر وارد کنید.</div>'; return; }
+              if (mode === 'discount') {
+                const disc = na * (nb / 100), after = na - disc, taxAmt = after * (nt / 100);
+                box.innerHTML = `<div class="grid-3">
+                  <div class="stat-card"><p class="stat-label">مبلغ تخفیف</p><p class="stat-value success">${fmtFa(disc)}</p></div>
+                  <div class="stat-card"><p class="stat-label">مبلغ مالیات (${fmtFa(nt)}٪)</p><p class="stat-value">${fmtFa(taxAmt)}</p></div>
+                  <div class="stat-card"><p class="stat-label">قیمت نهایی</p><p class="stat-value accent">${fmtFa(after + taxAmt)}</p></div>
+                </div>`;
+              } else if (mode === 'of') {
+                box.innerHTML = `<div class="stat-card"><p class="stat-label">${fmtFa(nb)} درصد از ${fmtFa(na)}</p><p class="stat-value accent">${fmtFa((na * nb) / 100, 4)}</p></div>`;
+              } else if (mode === 'ratio') {
+                box.innerHTML = nb === 0 ? '<div class="alert">مقدار کل نمی‌تواند صفر باشد.</div>' : `<div class="stat-card"><p class="stat-label">${fmtFa(na)} چند درصد از ${fmtFa(nb)} است؟</p><p class="stat-value accent">${fmtFa((na / nb) * 100, 2)}٪</p></div>`;
+              } else {
+                const diff = nb - na, pct = na === 0 ? NaN : (diff / na) * 100;
+                box.innerHTML = !Number.isFinite(pct) ? '<div class="alert">مقدار اولیه نمی‌تواند صفر باشد.</div>' : `<div class="stat-card"><p class="stat-label">تغییر از ${fmtFa(na)} به ${fmtFa(nb)}</p><p class="stat-value accent">${pct > 0 ? `+${fmtFa(pct, 2)}٪ افزایش` : pct < 0 ? `${fmtFa(pct, 2)}٪ کاهش` : '۰٪ بدون تغییر'}</p><p class="stat-sub">اختلاف: ${fmtFa(diff, 2)}</p></div>`;
+              }
+            };
+            const render = () => {
+              const modes = [['discount', 'تخفیف و مالیات'], ['of', 'درصد از عدد'], ['ratio', 'نسبت درصدی'], ['change', 'تغییر درصدی']];
+              root.innerHTML = `<div class="stack">
+                <div class="segmented">${modes.map(([id, l]) => `<button type="button" class="seg-btn ${mode === id ? 'active' : ''}" data-m="${id}">${l}</button>`).join('')}</div>
+                <div class="controls-box grid-3">
+                  <label class="field"><span class="field-label">${mode === 'discount' ? 'قیمت اصلی' : mode === 'of' ? 'عدد کل' : mode === 'ratio' ? 'جزء' : 'مقدار اولیه'}</span><input type="text" dir="ltr" id="pA" class="input mono tabular" value="${a}" /></label>
+                  <label class="field"><span class="field-label">${mode === 'discount' ? 'تخفیف (٪)' : mode === 'of' ? 'درصد (٪)' : mode === 'ratio' ? 'کل' : 'مقدار جدید'}</span><input type="text" dir="ltr" id="pB" class="input mono tabular" value="${b}" /></label>
+                  ${mode === 'discount' ? `<label class="field"><span class="field-label">مالیات (٪)</span><input type="text" dir="ltr" id="pT" class="input mono tabular" value="${tax}" /></label>` : ''}
+                </div>
+                <div id="pctOut"></div>
+              </div>`;
+              root.querySelectorAll('[data-m]').forEach((btn) => btn.onclick = () => {
+                mode = btn.dataset.m;
+                if (mode === 'discount') { a = '1500000'; b = '25'; }
+                else if (mode === 'of') { a = '2400000'; b = '15'; }
+                else if (mode === 'ratio') { a = '45'; b = '180'; }
+                else { a = '120'; b = '150'; }
+                render();
+              });
+              root.querySelector('#pA').oninput = (e) => { a = e.target.value; calc(); };
+              root.querySelector('#pB').oninput = (e) => { b = e.target.value; calc(); };
+              const pt = root.querySelector('#pT');
+              if (pt) pt.oninput = (e) => { tax = e.target.value; calc(); };
+              calc();
+            };
+            render();
+          },
+
+          // --- BMI CALCULATOR ---
+          'bmi-calculator'(root) {
+            const calc = () => {
+              const h = parseNum(root.querySelector('#bH').value);
+              const w = parseNum(root.querySelector('#bW').value);
+              const age = parseNum(root.querySelector('#bA').value) || 30;
+              const g = root.querySelector('#bG').value;
+              const act = Number(root.querySelector('#bAct').value);
+              const box = root.querySelector('#bmiOut');
+              if (!Number.isFinite(h) || h < 50 || h > 260 || !Number.isFinite(w) || w < 10 || w > 350) {
+                box.innerHTML = '<div class="alert alert-info">قد (۵۰ تا ۲۶۰) و وزن (۱۰ تا ۳۵۰) معتبر وارد کنید.</div>'; return;
+              }
+              const hm = h / 100, bmi = w / (hm * hm);
+              let cat = 'وزن طبیعی', cls = 'success', note = 'شاخص توده بدنی شما در محدوده استاندارد و سالم است.';
+              if (bmi < 18.5) { cat = 'کمبود وزن'; cls = 'warn'; note = 'کمتر از محدوده نرمال؛ تغذیه متعادل و مشورت تخصصی توصیه می‌شود.'; }
+              else if (bmi >= 25 && bmi < 30) { cat = 'اضافه‌وزن'; cls = 'warn'; note = 'اندکی بالاتر از محدوده نرمال؛ تحرک منظم می‌تواند کمک‌کننده باشد.'; }
+              else if (bmi >= 30) { cat = 'چاقی'; cls = 'danger'; note = 'برای برنامه اصولی، مشورت با پزشک یا متخصص تغذیه پیشنهاد می‌شود.'; }
+              const bmr = g === 'male' ? 10 * w + 6.25 * h - 5 * age + 5 : 10 * w + 6.25 * h - 5 * age - 161;
+              box.innerHTML = `<div class="stack">
+                <div class="grid-3">
+                  <div class="stat-card"><p class="stat-label">شاخص BMI</p><p class="stat-value ${cls}">${fmtFa(bmi, 1)}</p><p class="stat-sub">${cat}</p></div>
+                  <div class="stat-card"><p class="stat-label">محدوده وزن ایده‌آل</p><p class="stat-value">${fmtFa(18.5 * hm * hm, 1)} تا ${fmtFa(24.9 * hm * hm, 1)}</p><p class="stat-sub">کیلوگرم</p></div>
+                  <div class="stat-card"><p class="stat-label">کالری روزانه تقریبی</p><p class="stat-value">${fmtFa(Math.round(bmr * act))}</p><p class="stat-sub">سوخت‌وساز پایه: ${fmtFa(Math.round(bmr))}</p></div>
+                </div>
+                <div class="alert alert-info">${note}</div>
+              </div>`;
+            };
+            root.innerHTML = `<div class="stack">
+              <div class="controls-box grid-5">
+                <label class="field"><span class="field-label">قد (سانتی‌متر)</span><input id="bH" dir="ltr" class="input mono tabular" value="175" /></label>
+                <label class="field"><span class="field-label">وزن (کیلوگرم)</span><input id="bW" dir="ltr" class="input mono tabular" value="72" /></label>
+                <label class="field"><span class="field-label">سن</span><input id="bA" dir="ltr" class="input mono tabular" value="30" /></label>
+                <label class="field"><span class="field-label">جنسیت</span><select id="bG" class="select"><option value="male">مرد</option><option value="female">زن</option></select></label>
+                <label class="field"><span class="field-label">فعالیت</span><select id="bAct" class="select"><option value="1.2">کم‌تحرک</option><option value="1.375" selected>سبک</option><option value="1.55">متوسط</option><option value="1.725">زیاد</option></select></label>
+              </div>
+              <div id="bmiOut"></div>
+            </div>`;
+            ['#bH', '#bW', '#bA', '#bG', '#bAct'].forEach((s) => root.querySelector(s).addEventListener('input', calc));
+            calc();
+          },
+
+          // --- DATE & AGE CALCULATOR ---
+          'date-age-calculator'(root) {
+            const nowD = new Date();
+            const nowJ = gToJ(nowD.getFullYear(), nowD.getMonth() + 1, nowD.getDate());
+            let mode = 'j2g', y = mode === 'j2g' ? nowJ.jy - 25 : nowD.getFullYear() - 25, m = nowJ.jm, d = nowJ.jd;
+            const calc = () => {
+              const box = root.querySelector('#dtOut');
+              try {
+                let jd, gd, td;
+                if (mode === 'j2g') {
+                  if (y < 1200 || y > 1550) { box.innerHTML = '<div class="alert">سال شمسی بین ۱۲۰۰ تا ۱۵۵۰ مجاز است.</div>'; return; }
+                  const mx = jMonthLen(y, m);
+                  if (d < 1 || d > mx) { box.innerHTML = `<div class="alert">در ماه ${J_MONTHS[m - 1]} سال ${fmtFa(y)} حداکثر ${fmtFa(mx)} روز وجود دارد.</div>`; return; }
+                  jd = { jy: y, jm: m, jd: d }; gd = jToG(y, m, d); td = new Date(gd.gy, gd.gm - 1, gd.gd);
+                } else {
+                  if (y < 1820 || y > 2170) { box.innerHTML = '<div class="alert">سال میلادی بین ۱۸۲۰ تا ۲۱۷۰ مجاز است.</div>'; return; }
+                  const chk = new Date(y, m - 1, d);
+                  if (chk.getFullYear() !== y || chk.getMonth() !== m - 1 || chk.getDate() !== d) { box.innerHTML = '<div class="alert">تاریخ میلادی نامعتبر است.</div>'; return; }
+                  gd = { gy: y, gm: m, gd: d }; jd = gToJ(y, m, d); td = chk;
+                }
+                const wd = WEEKDAYS[td.getDay()];
+                const today0 = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+                const totalDays = Math.floor((today0 - td) / 86400000);
+                let ageHtml = '';
+                if (totalDays >= 0) {
+                  let ay = nowJ.jy - jd.jy, am = nowJ.jm - jd.jm, ad = nowJ.jd - jd.jd;
+                  if (ad < 0) { am -= 1; const pm = nowJ.jm === 1 ? 12 : nowJ.jm - 1; ad += jMonthLen(pm === 12 ? nowJ.jy - 1 : nowJ.jy, pm); }
+                  if (am < 0) { ay -= 1; am += 12; }
+                  let nby = nowJ.jy, nbg = jToG(nby, jd.jm, Math.min(jd.jd, jMonthLen(nby, jd.jm)));
+                  let nbd = new Date(nbg.gy, nbg.gm - 1, nbg.gd);
+                  if (nbd < today0) { nby++; nbg = jToG(nby, jd.jm, Math.min(jd.jd, jMonthLen(nby, jd.jm))); nbd = new Date(nbg.gy, nbg.gm - 1, nbg.gd); }
+                  const left = Math.round((nbd - today0) / 86400000);
+                  ageHtml = `<p class="stat-value" style="font-size:18px">${fmtFa(ay)} سال و ${fmtFa(am)} ماه و ${fmtFa(ad)} روز</p><p class="stat-sub tabular">مجموع ${fmtFa(totalDays)} روز · ${fmtFa(left)} روز تا سالگرد بعدی</p>`;
+                } else {
+                  ageHtml = `<p class="stat-value" style="font-size:18px">${fmtFa(Math.abs(totalDays))} روز باقی مانده است</p>`;
+                }
+                box.innerHTML = `<div class="grid-3">
+                  <div class="stat-card"><p class="stat-label">تاریخ شمسی</p><p class="stat-value" style="font-size:18px">${wd}، ${fmtFa(jd.jd)} ${J_MONTHS[jd.jm - 1]} ${fmtFa(jd.jy)}</p><p class="stat-sub mono" dir="ltr">${jd.jy}/${String(jd.jm).padStart(2, '0')}/${String(jd.jd).padStart(2, '0')}</p></div>
+                  <div class="stat-card"><p class="stat-label">تاریخ میلادی</p><p class="stat-value accent" style="font-size:18px">${gd.gd} ${G_MONTHS[gd.gm - 1]} ${gd.gy}</p><p class="stat-sub mono" dir="ltr">${gd.gy}-${String(gd.gm).padStart(2, '0')}-${String(gd.gd).padStart(2, '0')}</p></div>
+                  <div class="stat-card"><p class="stat-label">${totalDays >= 0 ? 'سن دقیق تا امروز' : 'فاصله زمانی'}</p>${ageHtml}</div>
+                </div>`;
+              } catch { box.innerHTML = '<div class="alert">خطا در تبدیل تاریخ.</div>'; }
+            };
+            const render = () => {
+              const months = mode === 'j2g' ? J_MONTHS : G_MONTHS;
+              root.innerHTML = `<div class="stack">
+                <div class="segmented">
+                  <button type="button" class="seg-btn ${mode === 'j2g' ? 'active' : ''}" data-m="j2g">شمسی به میلادی و سن</button>
+                  <button type="button" class="seg-btn ${mode === 'g2j' ? 'active' : ''}" data-m="g2j">میلادی به شمسی و سن</button>
+                </div>
+                <div class="controls-box grid-3">
+                  <label class="field"><span class="field-label">${mode === 'j2g' ? 'سال شمسی' : 'سال میلادی'}</span><input type="number" dir="ltr" id="dtY" class="input mono tabular" value="${y}" /></label>
+                  <label class="field"><span class="field-label">ماه</span><select id="dtM" class="select">${months.map((n, i) => `<option value="${i + 1}" ${m === i + 1 ? 'selected' : ''}>${i + 1} - ${n}</option>`).join('')}</select></label>
+                  <label class="field"><span class="field-label">روز</span><input type="number" dir="ltr" id="dtD" min="1" max="31" class="input mono tabular" value="${d}" /></label>
+                </div>
+                <div id="dtOut"></div>
+              </div>`;
+              root.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => {
+                mode = b.dataset.m;
+                if (mode === 'j2g') { y = nowJ.jy - 25; m = nowJ.jm; d = nowJ.jd; }
+                else { y = nowD.getFullYear() - 25; m = nowD.getMonth() + 1; d = nowD.getDate(); }
+                render();
+              });
+              root.querySelector('#dtY').oninput = (e) => { y = Number(e.target.value); calc(); };
+              root.querySelector('#dtM').onchange = (e) => { m = Number(e.target.value); calc(); };
+              root.querySelector('#dtD').oninput = (e) => { d = Number(e.target.value); calc(); };
+              calc();
+            };
+            render();
+          },
+
+          // --- UNIT CONVERTER ---
+          'unit-converter'(root) {
+            const CATS = [
+              { id: 'length', l: 'طول', u: [['mm', 'میلی‌متر (mm)', 0.001], ['cm', 'سانتی‌متر (cm)', 0.01], ['m', 'متر (m)', 1], ['km', 'کیلومتر (km)', 1000], ['in', 'اینچ (in)', 0.0254], ['ft', 'فوت (ft)', 0.3048], ['mi', 'مایل (mi)', 1609.344]] },
+              { id: 'weight', l: 'وزن', u: [['mg', 'میلی‌گرم', 1e-6], ['g', 'گرم', 0.001], ['kg', 'کیلوگرم', 1], ['t', 'تن', 1000], ['oz', 'اونس', 0.02834952], ['lb', 'پوند', 0.45359237], ['mq', 'مثقال', 0.0046083]] },
+              { id: 'temp', l: 'دما', u: [['c', 'سلسیوس (°C)', 1], ['f', 'فارنهایت (°F)', 1], ['k', 'کلوین (K)', 1]] },
+              { id: 'area', l: 'مساحت', u: [['cm2', 'سانتی‌متر مربع', 1e-4], ['m2', 'متر مربع', 1], ['ha', 'هکتار', 10000], ['km2', 'کیلومتر مربع', 1e6], ['ft2', 'فوت مربع', 0.09290304]] },
+              { id: 'vol', l: 'حجم', u: [['ml', 'میلی‌لیتر', 0.001], ['l', 'لیتر', 1], ['m3', 'متر مکعب', 1000], ['gal', 'گالن آمریکا', 3.7854118]] },
+              { id: 'speed', l: 'سرعت', u: [['ms', 'متر بر ثانیه', 1], ['kmh', 'کیلومتر بر ساعت', 1 / 3.6], ['mph', 'مایل بر ساعت', 0.44704], ['kn', 'گره دریایی', 0.514444]] },
+              { id: 'data', l: 'داده دیجیتال', u: [['bit', 'بیت', 0.125], ['b', 'بایت', 1], ['kb', 'کیلوبایت', 1024], ['mb', 'مگابایت', 1048576], ['gb', 'گیگابایت', 1073741824], ['tb', 'ترابایت', 1099511627776]] },
+            ];
+            let cid = 'length', from = 'km', to = 'm', val = '5';
+            const conv = (c, v, f, t) => {
+              if (c.id === 'temp') {
+                let cel = f === 'f' ? (v - 32) * (5 / 9) : f === 'k' ? v - 273.15 : v;
+                return t === 'f' ? cel * (9 / 5) + 32 : t === 'k' ? cel + 273.15 : cel;
+              }
+              const uf = c.u.find((x) => x[0] === f), ut = c.u.find((x) => x[0] === t);
+              return (v * uf[2]) / ut[2];
+            };
+            const update = () => {
+              const c = CATS.find((x) => x.id === cid);
+              const n = parseNum(val);
+              const box = root.querySelector('#ucOut');
+              if (!Number.isFinite(n)) { box.innerHTML = ''; return; }
+              const res = conv(c, n, from, to);
+              box.innerHTML = `<div class="stack">
+                <div class="stat-card"><p class="stat-label">نتیجه تبدیل</p><p class="stat-value accent">${fmtFa(res, 6)}</p><p class="stat-sub">${c.u.find((x) => x[0] === to)[1]} · <span class="mono" dir="ltr">${fmtEn(res, 6)}</span></p></div>
+                <div class="table-wrap"><table><thead><tr><th>واحد</th><th>مقدار معادل</th></tr></thead><tbody>
+                  ${c.u.map((u) => `<tr ${u[0] === to ? 'style="background:var(--accent-soft)"' : ''}><td>${u[1]}</td><td class="mono" dir="ltr" style="font-weight:600">${fmtEn(conv(c, n, from, u[0]), 6)}</td></tr>`).join('')}
+                </tbody></table></div>
+              </div>`;
+            };
+            const render = () => {
+              const c = CATS.find((x) => x.id === cid);
+              root.innerHTML = `<div class="stack">
+                <div class="segmented">${CATS.map((x) => `<button type="button" class="seg-btn ${x.id === cid ? 'active' : ''}" data-c="${x.id}">${x.l}</button>`).join('')}</div>
+                <div class="controls-box unit-swap-grid">
+                  <label class="field"><span class="field-label">مقدار</span><input id="ucVal" dir="ltr" class="input mono tabular" value="${esc(val)}" /></label>
+                  <label class="field"><span class="field-label">از واحد</span><select id="ucFrom" class="select">${c.u.map((u) => `<option value="${u[0]}" ${u[0] === from ? 'selected' : ''}>${u[1]}</option>`).join('')}</select></label>
+                  <button type="button" class="btn" id="ucSwap" aria-label="جابه‌جایی">${icon('swap', 16)}</button>
+                  <label class="field"><span class="field-label">به واحد</span><select id="ucTo" class="select">${c.u.map((u) => `<option value="${u[0]}" ${u[0] === to ? 'selected' : ''}>${u[1]}</option>`).join('')}</select></label>
+                </div>
+                <div id="ucOut"></div>
+              </div>`;
+              root.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
+                cid = b.dataset.c;
+                const nc = CATS.find((x) => x.id === cid);
+                from = nc.u[0][0]; to = nc.u[Math.min(2, nc.u.length - 1)][0];
+                render();
+              });
+              root.querySelector('#ucVal').oninput = (e) => { val = e.target.value; update(); };
+              root.querySelector('#ucFrom').onchange = (e) => { from = e.target.value; update(); };
+              root.querySelector('#ucTo').onchange = (e) => { to = e.target.value; update(); };
+              root.querySelector('#ucSwap').onclick = () => { [from, to] = [to, from]; render(); };
+              update();
+            };
+            render();
+          },
+
+          // --- NUMBER TO WORDS ---
+          'number-to-words'(root) {
+            let raw = '145250000', unit = 'تومان';
+            const update = () => {
+              const base = numberToWords(raw);
+              const full = !base || base.includes('نامعتبر') || base.includes('محدوده') ? base : unit === 'none' ? base : `${base} ${unit}`;
+              const n = parseNum(raw);
+              root.querySelector('#n2wText').textContent = full || '—';
+              root.querySelector('#n2wCopy').onclick = (e) => copyText(full, e.currentTarget, 'کپی حروف');
+              const stats = root.querySelector('#n2wStats');
+              stats.innerHTML = Number.isFinite(n) ? `
+                <div class="stat-card"><p class="stat-label">ارقام فارسی</p><p class="stat-value" style="font-size:17px">${fmtFa(n, 4)}</p></div>
+                <div class="stat-card"><p class="stat-label">ارقام انگلیسی</p><p class="stat-value mono" dir="ltr" style="font-size:17px">${fmtEn(n, 4)}</p></div>
+                <div class="stat-card"><p class="stat-label">تومان ← ریال</p><p class="stat-value" style="font-size:17px">${fmtFa(n * 10, 0)} ریال</p></div>
+                <div class="stat-card"><p class="stat-label">ریال ← تومان</p><p class="stat-value" style="font-size:17px">${fmtFa(n / 10, 1)} تومان</p></div>` : '';
+            };
+            const render = () => {
+              root.innerHTML = `<div class="stack">
+                <div class="controls-box stack">
+                  <div class="row-between">
+                    <span class="field-label">عدد یا مبلغ را وارد کنید</span>
+                    <div class="segmented">${[['none', 'بدون واحد'], ['تومان', 'تومان'], ['ریال', 'ریال']].map(([id, l]) => `<button type="button" class="seg-btn ${unit === id ? 'active' : ''}" data-u="${id}">${l}</button>`).join('')}</div>
+                  </div>
+                  <input id="n2wIn" dir="ltr" class="input mono tabular" style="font-size:18px;padding:12px 14px" value="${esc(raw)}" />
+                </div>
+                <div class="stat-card stack" style="gap:10px">
+                  <div class="row-between"><span class="stat-label" style="margin:0">نمایش به حروف فارسی</span><button type="button" id="n2wCopy" class="btn btn-sm">کپی حروف</button></div>
+                  <p id="n2wText" style="font-size:20px;font-weight:700;margin:0;line-height:1.7"></p>
+                </div>
+                <div id="n2wStats" class="grid-4"></div>
+                <div class="row-wrap">
+                  <button type="button" class="btn btn-sm" id="n2wToFa">تبدیل ورودی به فارسی</button>
+                  <button type="button" class="btn btn-sm" id="n2wToEn">تبدیل ورودی به انگلیسی</button>
+                </div>
+              </div>`;
+              root.querySelectorAll('[data-u]').forEach((b) => b.onclick = () => { unit = b.dataset.u; render(); });
+              root.querySelector('#n2wIn').oninput = (e) => { raw = e.target.value; update(); };
+              root.querySelector('#n2wToFa').onclick = () => { raw = toFa(raw); render(); };
+              root.querySelector('#n2wToEn').onclick = () => { raw = toEn(raw); render(); };
+              update();
+            };
+            render();
+          },
+
+          // --- TEXT ANALYZER ---
+          'text-analyzer'(root) {
+            const stops = new Set(['و', 'در', 'به', 'از', 'که', 'این', 'آن', 'را', 'با', 'برای', 'است', 'هست', 'بود', 'شد', 'می', 'یک', 'یا', 'تا', 'بر', 'اگر', 'هم', 'اما', 'چون', 'پس', 'هر', 'the', 'and', 'of', 'to', 'in', 'a', 'is']);
+            const update = () => {
+              const txt = root.querySelector('#taIn').value;
+              const tr = txt.trim();
+              const words = tr ? tr.split(/\s+/).filter(Boolean) : [];
+              const sents = tr ? tr.split(/[.!؟?؛]+/).map((s) => s.trim()).filter(Boolean).length : 0;
+              const paras = tr ? tr.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).length : 0;
+              const lines = txt ? txt.split('\n').length : 0;
+              const readM = words.length ? Math.ceil(words.length / 180) : 0;
+              const freq = new Map();
+              words.forEach((w) => {
+                const c = w.replace(/[.,،؛:!؟?()«»"'[\]{}]/g, '').toLowerCase().trim();
+                if (c.length >= 2 && !stops.has(c)) freq.set(c, (freq.get(c) || 0) + 1);
+              });
+              const top = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+              root.querySelector('#taStats').innerHTML = [
+                ['کلمه', fmtFa(words.length)], ['کاراکتر (با فاصله)', fmtFa(txt.length)],
+                ['کاراکتر (بی‌فاصله)', fmtFa(txt.replace(/\s+/g, '').length)], ['جمله', fmtFa(sents)],
+                ['پاراگراف', fmtFa(paras)], ['زمان مطالعه', `${fmtFa(readM)} دقیقه`]
+              ].map(([l, v]) => `<div class="stat-card"><p class="stat-label">${l}</p><p class="stat-value" style="font-size:20px">${v}</p></div>`).join('');
+              root.querySelector('#taMeta').textContent = `${fmtFa(lines)} خط · زمان خواندن با صدای بلند: ${fmtFa(words.length ? Math.ceil(words.length / 120) : 0)} دقیقه`;
+              root.querySelector('#taTop').innerHTML = top.length ? `<div class="table-wrap"><table><thead><tr><th>کلمه کلیدی</th><th>تعداد تکرار</th></tr></thead><tbody>${top.map(([w, c]) => `<tr><td>${esc(w)}</td><td>${fmtFa(c)} بار</td></tr>`).join('')}</tbody></table></div>` : '';
+            };
+            root.innerHTML = `<div class="stack">
+              <div id="taStats" class="grid-6"></div>
+              <div class="stack" style="gap:8px">
+                <div class="row-between"><span class="field-label">متن خود را وارد کنید</span><div class="row-wrap"><button type="button" id="taCopy" class="btn btn-sm">کپی متن</button><button type="button" id="taClear" class="btn btn-sm">پاک کردن</button></div></div>
+                <textarea id="taIn" rows="9" class="textarea">ابزارخانه یک جعبه‌ابزار هوشمند فارسی است که در یک فایل HTML اجرا می‌شود و کمک می‌کند کارهای روزمره را بدون نصب برنامه انجام دهید.</textarea>
+                <span id="taMeta" class="field-hint tabular"></span>
+              </div>
+              <div id="taTop"></div>
+            </div>`;
+            root.querySelector('#taIn').oninput = update;
+            root.querySelector('#taCopy').onclick = (e) => copyText(root.querySelector('#taIn').value, e.currentTarget, 'کپی متن');
+            root.querySelector('#taClear').onclick = () => { root.querySelector('#taIn').value = ''; update(); };
+            update();
+          },
+
+          // --- PERSIAN TEXT CLEANER ---
+          'persian-text-cleaner'(root) {
+            const update = () => {
+              let out = root.querySelector('#ptIn').value;
+              if (root.querySelector('#ptHtml').checked) out = out.replace(/<[^>]*>/g, '');
+              if (root.querySelector('#ptAr').checked) out = out.replaceAll('ي', 'ی').replaceAll('ى', 'ی').replaceAll('ك', 'ک').replaceAll('ة', 'ه').replaceAll('أ', 'ا').replaceAll('إ', 'ا').replaceAll('ؤ', 'و').replaceAll('ۀ', 'ه').replaceAll('ـ', '');
+              const dm = root.querySelector('#ptDig').value;
+              if (dm === 'fa') out = toFa(out); else if (dm === 'en') out = toEn(out);
+              if (root.querySelector('#ptZwnj').checked) out = out.replace(/(^|\s)(نمی|می)\s+(?=[\u0600-\u06FF])/g, '$1$2\u200c').replace(/([\u0600-\u06FF])\s+(ها|های|هایی|تر|ترین|ام|ای|ایم|اید|اند)(?=\s|[.,،؛:!؟()»]|$)/g, '$1\u200c$2');
+              if (root.querySelector('#ptPunc').checked) out = out.replace(/\s+([.,،؛:!؟])/g, '$1').replace(/([.,،؛:!؟])(?=[^\s\d.,،؛:!؟)»])/g, '$1 ');
+              if (root.querySelector('#ptSp').checked) out = out.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n');
+              if (root.querySelector('#ptEmpty').checked) out = out.split('\n').filter((l) => l.trim()).join('\n');
+              if (root.querySelector('#ptDup').checked) { const s = new Set(); out = out.split('\n').filter((l) => { const k = l.trim(); if (!k) return true; if (s.has(k)) return false; s.add(k); return true; }).join('\n'); }
+              if (root.querySelector('#ptSort').checked) out = out.split('\n').sort((a, b) => a.localeCompare(b, 'fa')).join('\n');
+              root.querySelector('#ptOut').value = out;
+              root.querySelector('#ptInL').textContent = `${fmtFa(root.querySelector('#ptIn').value.length)} کاراکتر`;
+              root.querySelector('#ptOutL').textContent = `${fmtFa(out.length)} کاراکتر`;
+            };
+            root.innerHTML = `<div class="stack">
+              <div class="controls-box grid-3">
+                <label class="check-label"><input type="checkbox" id="ptAr" checked /><span>اصلاح ي/ك عربی به ی/ک فارسی</span></label>
+                <label class="check-label"><input type="checkbox" id="ptZwnj" checked /><span>اصلاح نیم‌فاصله (می‌، ها، تر، ترین)</span></label>
+                <label class="check-label"><input type="checkbox" id="ptPunc" checked /><span>فاصله صحیح علائم نگارشی</span></label>
+                <label class="check-label"><input type="checkbox" id="ptSp" checked /><span>حذف فاصله‌های اضافه</span></label>
+                <label class="check-label"><input type="checkbox" id="ptEmpty" /><span>حذف خطوط خالی</span></label>
+                <label class="check-label"><input type="checkbox" id="ptHtml" /><span>حذف تگ‌های HTML</span></label>
+                <label class="check-label"><input type="checkbox" id="ptDup" /><span>حذف خطوط تکراری</span></label>
+                <label class="check-label"><input type="checkbox" id="ptSort" /><span>مرتب‌سازی الفبایی خطوط</span></label>
+                <label class="field" style="flex-direction:row;align-items:center;gap:8px"><span class="field-label">ارقام:</span>
+                  <select id="ptDig" class="select" style="width:auto;padding:5px 10px;font-size:12px">
+                    <option value="fa">تبدیل به فارسی</option><option value="en">تبدیل به انگلیسی</option><option value="keep">بدون تغییر</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-2">
+                <div class="stack" style="gap:8px"><div class="row-between"><span class="field-label">ورودی</span><span id="ptInL" class="field-hint tabular"></span></div><textarea id="ptIn" rows="10" class="textarea">اين يك متن نمونه است كه مي خواهد استاندارد شود . كتاب ها و مقاله هاي فارسي با ارقام 123 و   فاصله هاي اضافه !</textarea></div>
+                <div class="stack" style="gap:8px"><div class="row-between"><span class="field-label">خروجی (<span id="ptOutL" class="tabular"></span>)</span><button type="button" id="ptCopy" class="btn btn-sm">کپی خروجی</button></div><textarea id="ptOut" rows="10" readonly class="textarea" style="background:var(--bg)"></textarea></div>
+              </div>
+            </div>`;
+            root.querySelectorAll('input, select, textarea').forEach((el) => el.addEventListener('input', update));
+            root.querySelector('#ptCopy').onclick = (e) => copyText(root.querySelector('#ptOut').value, e.currentTarget, 'کپی خروجی');
+            update();
+          },
+
+          // --- JSON / BASE64 / URL ---
+          'json-formatter'(root) {
+            let mode = 'json', err = '', inp = '{"name":"ابزارخانه","singleFile":true}', out = '';
+            const render = () => {
+              root.innerHTML = `<div class="stack">
+                <div class="segmented">${[['json', 'JSON مرتب‌ساز'], ['base64', 'Base64 (فارسی UTF-8)'], ['url', 'URL Encode / Decode']].map(([id, l]) => `<button type="button" class="seg-btn ${mode === id ? 'active' : ''}" data-m="${id}">${l}</button>`).join('')}</div>
+                <div class="grid-2">
+                  <div class="stack" style="gap:8px"><span class="field-label">ورودی</span><textarea id="jfIn" dir="ltr" rows="10" class="textarea mono" style="font-size:12.5px">${esc(inp)}</textarea></div>
+                  <div class="stack" style="gap:8px"><div class="row-between"><span class="field-label">خروجی</span><button type="button" id="jfCopy" class="btn btn-sm">کپی</button></div><textarea id="jfOut" dir="ltr" rows="10" readonly class="textarea mono" style="font-size:12.5px;background:var(--bg)">${esc(out)}</textarea></div>
+                </div>
+                <div class="row-wrap">
+                  ${mode === 'json'
+                    ? '<button type="button" class="btn btn-primary" id="jfA1">مرتب‌سازی (Format)</button><button type="button" class="btn" id="jfA2">فشرده‌سازی (Minify)</button>'
+                    : '<button type="button" class="btn btn-primary" id="jfA1">کدگذاری (Encode)</button><button type="button" class="btn" id="jfA2">رمزگشایی (Decode)</button>'}
+                </div>
+                ${err ? `<div class="alert">${esc(err)}</div>` : ''}
+              </div>`;
+              root.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => {
+                mode = b.dataset.m; err = ''; out = '';
+                inp = mode === 'json' ? '{"name":"ابزارخانه","singleFile":true}' : mode === 'base64' ? 'سلام دنیا — ابزارخانه' : 'https://example.com/جستجو?q=ابزار فارسی';
+                render();
+              });
+              root.querySelector('#jfIn').oninput = (e) => inp = e.target.value;
+              root.querySelector('#jfCopy').onclick = (e) => copyText(out, e.currentTarget, 'کپی');
+              const run = (act) => {
+                err = '';
+                try {
+                  if (mode === 'json') { const p = JSON.parse(inp); out = act === 1 ? JSON.stringify(p, null, 2) : JSON.stringify(p); }
+                  else if (mode === 'base64') {
+                    if (act === 1) { const bytes = new TextEncoder().encode(inp); let bin = ''; bytes.forEach((b) => bin += String.fromCharCode(b)); out = btoa(bin); }
+                    else { const bin = atob(inp.trim()); out = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); }
+                  } else out = act === 1 ? encodeURIComponent(inp) : decodeURIComponent(inp);
+                } catch (e) { out = ''; err = 'ورودی نامعتبر است: ' + (e.message || ''); }
+                render();
+              };
+              root.querySelector('#jfA1').onclick = () => run(1);
+              root.querySelector('#jfA2').onclick = () => run(2);
+            };
+            render();
+          },
+
+          // --- PASSWORD GENERATOR ---
+          'password-generator'(root) {
+            let len = 16, count = 4, up = true, lo = true, dig = true, sym = true;
+            const gen = () => {
+              let pool = (up ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '') + (lo ? 'abcdefghijkmnopqrstuvwxyz' : '') + (dig ? '23456789' : '') + (sym ? '!@#$%^&*()-_=+[]{}' : '');
+              if (!pool) pool = 'abcdefghijkmnopqrstuvwxyz23456789';
+              const list = [];
+              for (let i = 0; i < count; i++) {
+                const arr = new Uint32Array(len); crypto.getRandomValues(arr);
+                list.push(Array.from(arr, (x) => pool[x % pool.length]).join(''));
+              }
+              const score = (up ? 1 : 0) + (lo ? 1 : 0) + (dig ? 1 : 0) + (sym ? 1 : 0);
+              const str = len >= 16 && score >= 3 ? ['بسیار قوی', 'var(--success)'] : len >= 12 && score >= 2 ? ['قوی', 'var(--accent-text)'] : len >= 8 ? ['متوسط', 'var(--warn)'] : ['ضعیف', 'var(--danger)'];
+              root.querySelector('#pwStr').innerHTML = `میزان استحکام: <strong style="color:${str[1]}">${str[0]}</strong>`;
+              root.querySelector('#pwList').innerHTML = list.map((p) => `<div class="list-row"><code class="mono" dir="ltr" style="flex:1;overflow:hidden;text-overflow:ellipsis;font-size:14px">${esc(p)}</code><button type="button" class="btn btn-sm" data-cp="${esc(p)}">کپی</button></div>`).join('');
+              root.querySelectorAll('[data-cp]').forEach((b) => b.onclick = () => copyText(b.dataset.cp, b, 'کپی'));
+            };
+            root.innerHTML = `<div class="stack">
+              <div class="controls-box stack">
+                <div class="grid-2">
+                  <label class="field"><span class="row-between"><span class="field-label">طول رمز</span><strong id="pwLenL" class="tabular">${fmtFa(len)} کاراکتر</strong></span><input type="range" id="pwLen" min="6" max="40" value="${len}" /></label>
+                  <label class="field"><span class="row-between"><span class="field-label">تعداد پیشنهادها</span><strong id="pwCntL" class="tabular">${fmtFa(count)} عدد</strong></span><input type="range" id="pwCnt" min="1" max="10" value="${count}" /></label>
+                </div>
+                <div class="row-wrap" style="gap:18px">
+                  <label class="check-label"><input type="checkbox" id="pwU" checked /><span>حروف بزرگ</span></label>
+                  <label class="check-label"><input type="checkbox" id="pwL" checked /><span>حروف کوچک</span></label>
+                  <label class="check-label"><input type="checkbox" id="pwD" checked /><span>اعداد</span></label>
+                  <label class="check-label"><input type="checkbox" id="pwS" checked /><span>نمادها</span></label>
+                </div>
+              </div>
+              <div class="row-between"><span id="pwStr" style="font-size:13.5px;color:var(--text-secondary)"></span><button type="button" id="pwGo" class="btn btn-primary">تولید رمز جدید</button></div>
+              <div id="pwList" class="list-box"></div>
+            </div>`;
+            root.querySelector('#pwLen').oninput = (e) => { len = Number(e.target.value); root.querySelector('#pwLenL').textContent = `${fmtFa(len)} کاراکتر`; gen(); };
+            root.querySelector('#pwCnt').oninput = (e) => { count = Number(e.target.value); root.querySelector('#pwCntL').textContent = `${fmtFa(count)} عدد`; gen(); };
+            root.querySelector('#pwU').onchange = (e) => { up = e.target.checked; gen(); };
+            root.querySelector('#pwL').onchange = (e) => { lo = e.target.checked; gen(); };
+            root.querySelector('#pwD').onchange = (e) => { dig = e.target.checked; gen(); };
+            root.querySelector('#pwS').onchange = (e) => { sym = e.target.checked; gen(); };
+            root.querySelector('#pwGo').onclick = gen;
+            gen();
+          },
+        };
+
+        // --- AI TOOLS (Connected to /api/ai/run) ---
+        function mountAiTool(root, kind) {
+          const LANGS = ['تشخیص خودکار', 'فارسی', 'انگلیسی', 'آلمانی', 'فرانسوی', 'عربی', 'ترکی استانبولی', 'اسپانیایی'];
+          let style = 'bullets', tone = kind === 'translate' ? 'natural' : 'proofread', srcLang = 'تشخیص خودکار', tgtLang = 'انگلیسی', tpl = 'email';
+          let inp = '', out = '', err = '', busy = false;
+          const btnLabels = { summarize: 'خلاصه‌سازی متن', rewrite: 'ویرایش و بازنویسی', translate: 'ترجمه هوشمند', assistant: 'تولید پاسخ' };
+
+          const render = () => {
+            let controls = '';
+            if (kind === 'summarize') {
+              controls = `<div class="row-wrap"><span class="field-label" style="font-size:13px">سبک:</span>${[['bullets', 'نکات کلیدی'], ['short', 'یک پاراگراف کوتاه'], ['executive', 'خلاصه اجرایی'], ['simple', 'زبان ساده']].map(([id, l]) => `<button type="button" class="btn btn-sm ${style === id ? 'btn-primary' : ''}" data-opt="${id}">${l}</button>`).join('')}</div>`;
+            } else if (kind === 'rewrite') {
+              controls = `<div class="row-wrap"><span class="field-label" style="font-size:13px">لحن یا نوع ویرایش:</span>${[['proofread', 'غلط‌گیری و نگارش'], ['formal', 'رسمی و اداری'], ['casual', 'صمیمی و روان'], ['marketing', 'بازاریابی'], ['concise', 'کوتاه‌تر و شفاف‌تر'], ['expand', 'کامل‌تر']].map(([id, l]) => `<button type="button" class="btn btn-sm ${tone === id ? 'btn-primary' : ''}" data-opt="${id}">${l}</button>`).join('')}</div>`;
+            } else if (kind === 'translate') {
+              controls = `<div class="lang-grid">
+                <label class="field"><span class="field-label">زبان مبدا</span><select id="aiSrc" class="select">${LANGS.map((l) => `<option ${l === srcLang ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <button type="button" class="btn" id="aiSwap" aria-label="جابه‌جایی">${icon('swap', 16)}</button>
+                <label class="field"><span class="field-label">زبان مقصد</span><select id="aiTgt" class="select">${LANGS.slice(1).map((l) => `<option ${l === tgtLang ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <label class="field"><span class="field-label">لحن</span><select id="aiTone" class="select"><option value="natural" ${tone === 'natural' ? 'selected' : ''}>طبیعی و روان</option><option value="formal" ${tone === 'formal' ? 'selected' : ''}>رسمی و تخصصی</option><option value="simple" ${tone === 'simple' ? 'selected' : ''}>ساده و روزمره</option></select></label>
+              </div>`;
+            } else {
+              controls = `<div class="row-wrap"><span class="field-label" style="font-size:13px">قالب:</span>${[['email', 'ایمیل اداری'], ['reply', 'پاسخ حرفه‌ای'], ['headlines', 'تیتر و عنوان'], ['explain', 'توضیح ساده'], ['tasks', 'استخراج وظایف'], ['free', 'درخواست آزاد']].map(([id, l]) => `<button type="button" class="btn btn-sm ${tpl === id ? 'btn-primary' : ''}" data-opt="${id}">${l}</button>`).join('')}</div>`;
+            }
+
+            root.innerHTML = `<div class="stack">
+              <div class="controls-box">${controls}</div>
+              <div class="grid-2">
+                <div class="stack" style="gap:8px">
+                  <div class="row-between"><span class="field-label">متن ورودی</span><span id="aiLen" class="field-hint tabular">${fmtFa(inp.length)} کاراکتر</span></div>
+                  <textarea id="aiIn" rows="10" class="textarea" placeholder="متن خود را اینجا بنویسید یا بچسبانید...">${esc(inp)}</textarea>
+                  <div class="row-between">
+                    <button type="button" class="btn btn-sm" id="aiClear">پاک کردن</button>
+                    <button type="button" class="btn btn-primary" id="aiSend" ${busy ? 'disabled' : ''}>${busy ? 'در حال پردازش...' : btnLabels[kind]}</button>
+                  </div>
+                </div>
+                <div class="stack" style="gap:8px">
+                  <div class="row-between"><span class="field-label">نتیجه</span><button type="button" id="aiCopy" class="btn btn-sm">کپی نتیجه</button></div>
+                  <div class="output-box" dir="auto">${busy ? '<div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:100%"></div><div class="skeleton" style="width:60%"></div>' : out ? esc(out) : '<span style="color:var(--text-muted)">پاسخ هوش مصنوعی پس از ارسال درخواست اینجا نمایش داده می‌شود.</span>'}</div>
+                </div>
+              </div>
+              ${err ? `<div class="alert">${esc(err)}</div>` : ''}
+            </div>`;
+
+            root.querySelectorAll('[data-opt]').forEach((b) => b.onclick = () => {
+              if (kind === 'summarize') style = b.dataset.opt;
+              else if (kind === 'rewrite') tone = b.dataset.opt;
+              else tpl = b.dataset.opt;
+              render();
+            });
+            if (kind === 'translate') {
+              root.querySelector('#aiSrc').onchange = (e) => srcLang = e.target.value;
+              root.querySelector('#aiTgt').onchange = (e) => tgtLang = e.target.value;
+              root.querySelector('#aiTone').onchange = (e) => tone = e.target.value;
+              root.querySelector('#aiSwap').onclick = () => {
+                if (srcLang === 'تشخیص خودکار') { srcLang = tgtLang; tgtLang = 'فارسی'; }
+                else [srcLang, tgtLang] = [tgtLang, srcLang];
+                render();
+              };
+            }
+            root.querySelector('#aiIn').oninput = (e) => { inp = e.target.value; root.querySelector('#aiLen').textContent = `${fmtFa(inp.length)} کاراکتر`; };
+            root.querySelector('#aiClear').onclick = () => { inp = ''; out = ''; err = ''; render(); };
+            root.querySelector('#aiCopy').onclick = (e) => copyText(out, e.currentTarget, 'کپی نتیجه');
+            root.querySelector('#aiSend').onclick = async () => {
+              if (!inp.trim()) { err = 'لطفاً ابتدا متن ورودی را وارد کنید.'; render(); return; }
+              busy = true; err = ''; out = ''; render();
+              try {
+                const res = await fetch('/api/ai/run', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    task: kind,
+                    text: inp.trim(),
+                    options: kind === 'summarize' ? { style } : kind === 'rewrite' ? { tone } : kind === 'translate' ? { sourceLang: srcLang, targetLang: tgtLang, tone } : { template: tpl },
+                  }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.result) throw new Error(data.error || 'خطا در دریافت پاسخ از سرویس هوش مصنوعی.');
+                out = data.result;
+              } catch (e) {
+                err = window.location.protocol === 'file:'
+                  ? 'ابزارهای هوش مصنوعی برای حفظ امنیت کلید API نیازمند اجرا روی سرور هستند. سایر ابزارها کاملاً آفلاین کار می‌کنند.'
+                  : (e.message || 'خطا در ارتباط با سرور.');
+              }
+              busy = false; render();
+            };
+          };
+          render();
+        }
+
+        TOOL_MOUNTS['ai-summarizer'] = (r) => mountAiTool(r, 'summarize');
+        TOOL_MOUNTS['ai-rewriter'] = (r) => mountAiTool(r, 'rewrite');
+        TOOL_MOUNTS['ai-translator'] = (r) => mountAiTool(r, 'translate');
+        TOOL_MOUNTS['ai-assistant'] = (r) => mountAiTool(r, 'assistant');
+
+        // ============================================================
+        // 5. MAIN SHELL RENDERER
+        // ============================================================
+        function renderSidebar() {
+          const nav = document.getElementById('sidebarNav');
+          const activeTool = state.toolId ? toolById(state.toolId) : null;
+          const activeCat = activeTool ? activeTool.cat : (state.category !== 'all' && state.category !== 'favorites' ? state.category : null);
+          let html = `
+            <button type="button" class="nav-item ${!state.toolId && state.category === 'all' ? 'active' : ''}" data-cat="all">
+              <span class="nav-item-label">${icon('home', 16)}<span>همه ابزارها</span></span>
+              <span class="nav-item-count">${fmtFa(TOOLS.length)}</span>
+            </button>
+            <button type="button" class="nav-item ${!state.toolId && state.category === 'favorites' ? 'active' : ''}" data-cat="favorites">
+              <span class="nav-item-label">${icon('bookmark', 16)}<span>علاقه‌مندی‌ها</span></span>
+              <span class="nav-item-count">${fmtFa(state.favorites.length)}</span>
+            </button>
+            <div class="nav-group-title">دسته‌بندی‌ها</div>
+            ${CATEGORIES.map((c) => {
+              const cnt = TOOLS.filter((t) => t.cat === c.id).length;
+              const isAct = (!state.toolId && state.category === c.id) || (activeTool && activeTool.cat === c.id);
+              return `<button type="button" class="nav-item ${isAct ? 'active' : ''}" data-cat="${c.id}"><span>${c.short}</span><span class="nav-item-count">${fmtFa(cnt)}</span></button>`;
+            }).join('')}`;
+
+          if (activeCat) {
+            const cm = catById(activeCat);
+            html += `<div class="nav-group-title">ابزارهای ${cm.short}</div>` +
+              TOOLS.filter((t) => t.cat === activeCat).map((t) =>
+                `<button type="button" class="nav-subitem ${state.toolId === t.id ? 'active' : ''}" data-tool="${t.id}">${icon(t.icon, 14)}<span>${t.title}</span></button>`
+              ).join('');
+          }
+          nav.innerHTML = html;
+          nav.querySelectorAll('[data-cat]').forEach((b) => b.onclick = () => goCategory(b.dataset.cat));
+          nav.querySelectorAll('[data-tool]').forEach((b) => b.onclick = () => openTool(b.dataset.tool));
+        }
+
+        function renderBreadcrumb() {
+          const bc = document.getElementById('breadcrumb');
+          const t = state.toolId ? toolById(state.toolId) : null;
+          const cm = t ? catById(t.cat) : (state.category !== 'all' && state.category !== 'favorites' ? catById(state.category) : null);
+          let html = `<button type="button" class="crumb-btn" id="crumbHome">ابزارخانه</button>`;
+          if (cm) html += `<span class="crumb-sep">${icon('chevLeft', 14)}</span><button type="button" class="crumb-btn" data-cc="${cm.id}" style="${!t ? 'color:var(--text);font-weight:600' : ''}">${cm.short}</button>`;
+          if (!t && state.category === 'favorites') html += `<span class="crumb-sep">${icon('chevLeft', 14)}</span><span class="crumb-current">علاقه‌مندی‌ها</span>`;
+          if (t) html += `<span class="crumb-sep">${icon('chevLeft', 14)}</span><span class="crumb-current">${t.title}</span>`;
+          bc.innerHTML = html;
+          bc.querySelector('#crumbHome').onclick = () => goCategory('all');
+          bc.querySelectorAll('[data-cc]').forEach((b) => b.onclick = () => goCategory(b.dataset.cc));
+        }
+
+        function renderMain() {
+          const main = document.getElementById('mainContent');
+          if (state.toolId) {
+            const t = toolById(state.toolId);
+            if (!t) { state.toolId = null; renderMain(); return; }
+            const cm = catById(t.cat);
+            const isFav = state.favorites.includes(t.id);
+            main.innerHTML = `
+              <div class="tool-header">
+                <div>
+                  <div class="tool-back-row">
+                    <button type="button" class="back-link" id="backHomeBtn">${icon('arrowRight', 14)}<span>بازگشت به فهرست ابزارها</span></button>
+                    <span>·</span><span>${cm.short}</span><span>·</span><span>${t.mode}</span>
+                  </div>
+                  <h1 class="tool-heading">${t.title}</h1>
+                  <p class="tool-subdesc">${t.desc}</p>
+                </div>
+                <button type="button" class="btn btn-sm" id="toolFavBtn" style="${isFav ? 'color:#d97706;border-color:#fcd34d' : ''}">
+                  ${icon(isFav ? 'starFill' : 'star', 15)}<span>${isFav ? 'ذخیره‌شده' : 'افزودن به علاقه‌مندی‌ها'}</span>
+                </button>
+              </div>
+              <section id="toolMount" class="workspace-panel"></section>`;
+            main.querySelector('#backHomeBtn').onclick = () => { state.toolId = null; renderShell(); };
+            main.querySelector('#toolFavBtn').onclick = () => toggleFavorite(t.id);
+            TOOL_MOUNTS[t.id](main.querySelector('#toolMount'));
+            return;
+          }
+
+          const q = state.query.trim().toLowerCase();
+          const cm = state.category !== 'all' && state.category !== 'favorites' ? catById(state.category) : null;
+          const filtered = TOOLS.filter((t) => {
+            if (state.category === 'favorites' && !state.favorites.includes(t.id)) return false;
+            if (cm && t.cat !== cm.id) return false;
+            if (!q) return true;
+            return t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.kw.toLowerCase().includes(q);
+          });
+          const recTools = state.recents.map(toolById).filter(Boolean);
+
+          main.innerHTML = `
+            <div class="hero">
+              <p class="hero-kicker">جعبه‌ابزار هوشمند فارسی · ${fmtFa(TOOLS.length)} ابزار در ۵ دسته · یک فایل HTML</p>
+              <h1 class="hero-title">${cm ? cm.title : state.category === 'favorites' ? 'ابزارهای نشان‌شده شما' : 'کارهای روزمره‌تان را سریع و بدون نصب برنامه انجام دهید'}</h1>
+              <p class="hero-desc">${cm ? cm.desc : state.category === 'favorites' ? 'ابزارهایی که برای دسترسی سریع‌تر ذخیره کرده‌اید.' : 'مجموعه‌ای منظم از ابزارهای PDF و تصویر، محاسباتی، تبدیل واحد، ویرایش متن و هوش مصنوعی — مستقیم داخل مرورگر شما.'}</p>
+            </div>
+            <div class="filter-bar">
+              <div class="segmented">
+                <button type="button" class="seg-btn ${state.category === 'all' ? 'active' : ''}" data-seg="all">همه</button>
+                ${CATEGORIES.map((c) => `<button type="button" class="seg-btn ${state.category === c.id ? 'active' : ''}" data-seg="${c.id}">${c.short}</button>`).join('')}
+              </div>
+              <div class="search-wrap" style="min-width:250px;flex:0 1 280px">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                <input type="search" id="mainSearch" class="input search-input" style="background:var(--surface)" value="${esc(state.query)}" placeholder="مثلاً: وام، PDF، نیم‌فاصله..." />
+              </div>
+            </div>
+            ${state.category === 'all' && !q && recTools.length ? `
+              <h2 class="section-heading">اخیراً استفاده‌شده</h2>
+              <div class="recent-grid">${recTools.map((t) => `<button type="button" class="recent-card" data-open="${t.id}"><span class="tool-icon-box" style="width:34px;height:34px">${icon(t.icon, 16)}</span><span class="recent-title">${t.title}</span></button>`).join('')}</div>` : ''}
+            ${filtered.length ? `<div class="tools-grid">${filtered.map((t) => {
+              const c = catById(t.cat), isFav = state.favorites.includes(t.id);
+              return `<article class="tool-card">
+                <div>
+                  <div class="tool-card-top">
+                    <span class="tool-icon-box">${icon(t.icon, 20)}</span>
+                    <button type="button" class="btn-icon fav-btn-card ${isFav ? 'fav-active' : ''}" data-fav="${t.id}" aria-label="${isFav ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}">${icon(isFav ? 'starFill' : 'star', 16)}</button>
+                  </div>
+                  <p class="tool-meta">${c.short} · ${t.mode}</p>
+                  <h3 class="tool-title"><button type="button" class="tool-link-btn" data-open="${t.id}">${t.title}</button></h3>
+                  <p class="tool-desc">${t.desc}</p>
+                </div>
+                <span class="tool-cta">باز کردن ابزار ${icon('chevLeft', 14)}</span>
+              </article>`;
+            }).join('')}</div>` : `<div class="empty-state">
+              <p style="font-size:16px;font-weight:700;margin:0 0 6px">${state.category === 'favorites' ? 'هنوز ابزاری نشان نشده است' : 'ابزاری با این عبارت پیدا نشد'}</p>
+              <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 16px">${state.category === 'favorites' ? 'روی ستاره کنار هر ابزار بزنید تا اینجا ذخیره شود.' : 'عبارت جستجو را تغییر دهید یا همه ابزارها را ببینید.'}</p>
+              <button type="button" class="btn btn-dark" id="resetFilterBtn">نمایش همه ابزارها</button>
+            </div>`}`;
+
+          main.querySelectorAll('[data-seg]').forEach((b) => b.onclick = () => goCategory(b.dataset.seg));
+          main.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openTool(b.dataset.open));
+          main.querySelectorAll('[data-fav]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); toggleFavorite(b.dataset.fav); });
+          const ms = main.querySelector('#mainSearch');
+          if (ms) {
+            ms.oninput = (e) => {
+              state.query = e.target.value;
+              document.getElementById('sidebarSearch').value = state.query;
+              const pos = e.target.selectionStart;
+              renderMain();
+              const nms = document.getElementById('mainSearch');
+              if (nms) { nms.focus(); nms.setSelectionRange(pos, pos); }
+            };
+          }
+          const rf = main.querySelector('#resetFilterBtn');
+          if (rf) rf.onclick = () => { state.query = ''; state.category = 'all'; document.getElementById('sidebarSearch').value = ''; renderShell(); };
+        }
+
+        function renderShell() {
+          renderSidebar();
+          renderBreadcrumb();
+          renderMain();
+        }
+
+        // Global Listeners
+        document.getElementById('brandHomeBtn').onclick = () => { state.query = ''; document.getElementById('sidebarSearch').value = ''; goCategory('all'); };
+        document.getElementById('themeToggleBtn').onclick = () => { state.dark = !state.dark; applyTheme(); };
+        document.getElementById('openDrawerBtn').onclick = openDrawer;
+        document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+        document.getElementById('drawerBackdrop').onclick = closeDrawer;
+        document.getElementById('sidebarSearch').oninput = (e) => {
+          state.query = e.target.value;
+          if (state.toolId) state.toolId = null;
+          renderShell();
+        };
+        document.getElementById('downloadSelfBtn').onclick = async () => {
+          try {
+            const res = await fetch(window.location.pathname || '/');
+            if (res.ok) {
+              const text = await res.text();
+              downloadBlob(new Blob([text], { type: 'text/html;charset=utf-8' }), 'abzarkhaneh.html');
+              return;
+            }
+          } catch {}
+          const docHtml = '<!doctype html>\n' + document.documentElement.outerHTML;
+          downloadBlob(new Blob([docHtml], { type: 'text/html;charset=utf-8' }), 'abzarkhaneh.html');
+        };
+
+        applyTheme();
+        renderShell();
+      })();
+    </script>
+  </body>
+</html>
