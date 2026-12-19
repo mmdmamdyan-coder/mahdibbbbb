@@ -16,6 +16,58 @@ type Ad = {
 
 type AdStats = { impressions: number; clicks: number };
 
+const jalaliFormatter = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', {
+  year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC'
+});
+
+function jalaliDateTimeToLocal(value: string): string {
+  const normalized = value.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const match = normalized.trim().match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?$/);
+  if (!match) throw new Error('تاریخ را به شکل ۱۴۰۵/۰۹/۲۸ ۱۸:۳۰ وارد کن.');
+  const [, ys, ms, ds, hs = '0', mins = '0'] = match;
+  const jy = Number(ys), jm = Number(ms), jd = Number(ds);
+  const hour = Number(hs), minute = Number(mins);
+  if (jm < 1 || jm > 12 || jd < 1 || jd > 31 || hour > 23 || minute > 59) {
+    throw new Error('تاریخ یا ساعت واردشده معتبر نیست.');
+  }
+  let start: Date | null = null;
+  for (let day = 19; day <= 23; day++) {
+    const candidate = new Date(Date.UTC(jy + 621, 2, day));
+    const parts = Object.fromEntries(jalaliFormatter.formatToParts(candidate).map(p => [p.type, p.value]));
+    if (Number(parts.year) === jy && Number(parts.month) === 1 && Number(parts.day) === 1) {
+      start = candidate;
+      break;
+    }
+  }
+  if (!start) throw new Error('تبدیل این سال شمسی ممکن نشد.');
+  const maxDay = jm <= 6 ? 31 : jm <= 11 ? 30 :
+    (() => {
+      const next = new Date(Date.UTC(jy + 622, 2, 19));
+      for (let day = 19; day <= 23; day++) {
+        const c = new Date(Date.UTC(jy + 622, 2, day));
+        const p = Object.fromEntries(jalaliFormatter.formatToParts(c).map(x => [x.type, x.value]));
+        if (Number(p.year) === jy + 1 && Number(p.month) === 1 && Number(p.day) === 1) return Math.round((c.getTime() - start!.getTime()) / 86400000) - 336;
+      }
+      return 29;
+    })();
+  if (jd > maxDay) throw new Error('روز واردشده در این ماه وجود ندارد.');
+  const offset = (jm - 1) * 30 + (jm <= 6 ? 0 : -6) + jd - 1;
+  const date = new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + offset, hour, minute);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(hour)}:${pad(minute)}`;
+}
+
+function localDateTimeToJalali(value?: string): string {
+  if (!value) return '';
+  const date = new Date(value);
+  const utcDate = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const parts = Object.fromEntries(jalaliFormatter.formatToParts(utcDate).map(p => [p.type, p.value]));
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${parts.year}/${pad(Number(parts.month))}/${pad(Number(parts.day))} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+
 export function AdsAdminPage() {
   const [password, setPassword] = useState('');
   const [authenticated, setAuthenticated] = useState(false);
@@ -155,8 +207,8 @@ export function AdsAdminPage() {
       link: link.trim(),
       active,
       placement,
-      startAt: startAt ? new Date(startAt).toISOString() : '',
-      endAt: endAt ? new Date(endAt).toISOString() : ''
+      startAt: startAt ? new Date(jalaliDateTimeToLocal(startAt)).toISOString() : '',
+      endAt: endAt ? new Date(jalaliDateTimeToLocal(endAt)).toISOString() : ''
     };
     const next = editingId
       ? ads.map((item) => item.id === editingId ? ad : item)
@@ -172,8 +224,8 @@ export function AdsAdminPage() {
     setImageUrl(ad.imageUrl);
     setActive(ad.active);
     setPlacement(ad.placement || 'home');
-    setStartAt(ad.startAt ? new Date(ad.startAt).toISOString().slice(0, 16) : '');
-    setEndAt(ad.endAt ? new Date(ad.endAt).toISOString().slice(0, 16) : '');
+    setStartAt(localDateTimeToJalali(ad.startAt));
+    setEndAt(localDateTimeToJalali(ad.endAt));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -241,11 +293,13 @@ export function AdsAdminPage() {
             </label>
             <label className="space-y-1 text-sm font-medium">
               شروع نمایش (اختیاری)
-              <input type="datetime-local" value={startAt} onChange={(event) => setStartAt(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+              <input type="text" inputMode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۹/۲۸ ۱۸:۳۰" value={startAt} onChange={(event) => setStartAt(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-left" />
+              <span className="text-xs text-slate-500">قالب: سال/ماه/روز ساعت:دقیقه (شمسی)</span>
             </label>
             <label className="space-y-1 text-sm font-medium">
               پایان نمایش (اختیاری)
-              <input type="datetime-local" value={endAt} onChange={(event) => setEndAt(event.target.value)} min={startAt || undefined} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+              <input type="text" inputMode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۹/۳۰ ۲۳:۵۹" value={endAt} onChange={(event) => setEndAt(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-left" />
+              <span className="text-xs text-slate-500">قالب: سال/ماه/روز ساعت:دقیقه (شمسی)</span>
             </label>
             <label className="space-y-1 text-sm font-medium md:col-span-2">
               توضیحات
