@@ -52,7 +52,7 @@ function jalaliDateTimeToLocal(value: string): string {
       return 29;
     })();
   if (jd > maxDay) throw new Error('روز واردشده در این ماه وجود ندارد.');
-  const offset = (jm - 1) * 30 + (jm <= 6 ? 0 : -6) + jd - 1;
+  const offset = jm <= 6 ? (jm - 1) * 31 + jd - 1 : 186 + (jm - 7) * 30 + jd - 1;
   const date = new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + offset, hour, minute);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(hour)}:${pad(minute)}`;
