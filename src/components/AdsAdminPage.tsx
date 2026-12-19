@@ -48,7 +48,7 @@ function jalaliToGregorianDate(jy: number, jm: number, jd: number): Date {
 }
 
 function jalaliDateTimeToLocal(value: string): string {
-  const match = value.trim().match(/^(\\d{4})[/-](\\d{1,2})[/-](\\d{1,2})\\s+(\\d{1,2}):(\\d{2})$/);
+  const match = value.trim().match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})\\s+(\d{1,2}):(\d{2})$/);
   if (!match) throw new Error('تاریخ و ساعت را انتخاب کن.');
   const [, ys, ms, ds, hs, mins] = match;
   const hour = Number(hs), minute = Number(mins);
@@ -67,7 +67,7 @@ function JalaliDatePicker({ value, onChange }: { value: string; onChange: (value
     return { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day) };
   };
   const today = currentParts(new Date());
-  const selected = value.match(/^(\\d{4})[/-](\\d{1,2})[/-](\\d{1,2})\\s+(\\d{1,2}):(\\d{2})$/);
+  const selected = value.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})\\s+(\d{1,2}):(\d{2})$/);
   const initial = selected ? { year: Number(selected[1]), month: Number(selected[2]), day: Number(selected[3]) } : today;
   const [open, setOpen] = useState(false);
   const [viewYear, setViewYear] = useState(initial.year);
