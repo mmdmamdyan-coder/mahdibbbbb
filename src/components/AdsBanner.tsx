@@ -36,7 +36,19 @@ export function AdsBanner({ placement = 'home' }: { placement?: 'home' | 'tools'
       })
       .catch(() => undefined);
     return () => { cancelled = true; };
-  }, []);
+  }, [placement]);
+
+  useEffect(() => {
+    if (ads.length === 0) return;
+    for (const ad of ads) {
+      fetch(`${API}/api/ads/impression`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: ad.id }),
+        keepalive: true
+      }).catch(() => undefined);
+    }
+  }, [ads]);
 
   if (ads.length === 0) return null;
 
@@ -52,7 +64,14 @@ export function AdsBanner({ placement = 'home' }: { placement?: 'home' | 'tools'
             <h2 className="font-bold text-slate-900 dark:text-white">{ad.title}</h2>
             {ad.description && <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">{ad.description}</p>}
             {ad.link && (
-              <a href={ad.link} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-blue-700 dark:text-blue-400">
+              <a href={ad.link} target="_blank" rel="noopener noreferrer" onClick={() => {
+                fetch(`${API}/api/ads/click`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ id: ad.id }),
+                  keepalive: true
+                }).catch(() => undefined);
+              }} className="mt-3 inline-block text-sm font-semibold text-blue-700 dark:text-blue-400">
                 مشاهده
               </a>
             )}
