@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { ToolIcon } from './components/ToolIcon';
+import { AdsBanner } from './components/AdsBanner';
 import { getCategoryMeta, getToolById, TOOL_CATEGORIES, TOOL_REGISTRY } from './data/toolRegistry';
 import type { ToolCategoryId, ToolDefinition } from './types/tools';
 import { formatFaNumber } from './utils/persian';
@@ -543,6 +544,8 @@ export default function App() {
                   </label>
                 </div>
               </section>
+
+              <AdsBanner />
 
               {/* Recent tools (only on All view without search) */}
               {selectedCategory === 'all' && !searchQuery.trim() && recentTools.length > 0 && (
