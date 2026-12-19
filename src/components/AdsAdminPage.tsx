@@ -14,10 +14,13 @@ type Ad = {
   endAt?: string;
 };
 
+type AdStats = { impressions: number; clicks: number };
+
 export function AdsAdminPage() {
   const [password, setPassword] = useState('');
   const [authenticated, setAuthenticated] = useState(false);
   const [ads, setAds] = useState<Ad[]>([]);
+  const [stats, setStats] = useState<Record<string, AdStats>>({});
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [link, setLink] = useState('');
@@ -39,7 +42,17 @@ export function AdsAdminPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'ورود ناموفق بود.');
-      setAds(Array.isArray(data) ? data : []);
+      const loadedAds = Array.isArray(data) ? data : [];
+      setAds(loadedAds);
+      try {
+        const statsResponse = await fetch(
+          `${API}/api/admin/stats?ids=${encodeURIComponent(loadedAds.map((ad: Ad) => ad.id).join(','))}`,
+          { headers: { 'X-Admin-Password': secret } }
+        );
+        if (statsResponse.ok) setStats(await statsResponse.json());
+      } catch {
+        // Statistics are optional until the Worker KV binding is configured.
+      }
       setAuthenticated(true);
       setMessage('ورود موفق بود.');
     } catch (error) {
@@ -270,6 +283,7 @@ export function AdsAdminPage() {
                 <span className={ad.active ? 'mt-2 inline-block text-xs text-green-700' : 'mt-2 inline-block text-xs text-slate-500'}>
                   {ad.active ? 'فعال' : 'غیرفعال'}
                 </span>
+                <p className="mt-1 text-xs text-slate-500">بازدید: {(stats[ad.id]?.impressions ?? 0).toLocaleString('fa-IR')} | کلیک: {(stats[ad.id]?.clicks ?? 0).toLocaleString('fa-IR')}</p>
                 <p className="mt-1 text-xs text-slate-500">محل نمایش: {ad.placement === 'tools' ? 'صفحات ابزارها' : ad.placement === 'all' ? 'همه صفحات' : 'صفحه اصلی'}</p>
                 {(ad.startAt || ad.endAt) && <p className="mt-1 text-xs text-slate-500">زمان‌بندی: {ad.startAt ? new Date(ad.startAt).toLocaleString('fa-IR') : 'بدون شروع'} تا {ad.endAt ? new Date(ad.endAt).toLocaleString('fa-IR') : 'بدون پایان'}</p>}
               </div>
