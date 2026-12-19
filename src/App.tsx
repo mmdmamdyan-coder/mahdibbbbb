@@ -479,6 +479,8 @@ export default function App() {
                 </button>
               </div>
 
+              <AdsBanner placement="tools" />
+
               <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-slate-800 dark:bg-[#0F1620]">
                 {renderActiveTool(activeTool.id)}
               </section>
