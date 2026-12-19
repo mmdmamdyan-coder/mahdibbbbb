@@ -20,42 +20,113 @@ const jalaliFormatter = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', {
   year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC'
 });
 
-function jalaliDateTimeToLocal(value: string): string {
-  const normalized = value.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-  const match = normalized.trim().match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?$/);
-  if (!match) throw new Error('تاریخ را به شکل ۱۴۰۵/۰۹/۲۸ ۱۸:۳۰ وارد کن.');
-  const [, ys, ms, ds, hs = '0', mins = '0'] = match;
-  const jy = Number(ys), jm = Number(ms), jd = Number(ds);
-  const hour = Number(hs), minute = Number(mins);
-  if (jm < 1 || jm > 12 || jd < 1 || jd > 31 || hour > 23 || minute > 59) {
-    throw new Error('تاریخ یا ساعت واردشده معتبر نیست.');
-  }
-  let start: Date | null = null;
+function jalaliToGregorianDate(jy: number, jm: number, jd: number): Date {
+  let yearStart: Date | null = null;
   for (let day = 19; day <= 23; day++) {
     const candidate = new Date(Date.UTC(jy + 621, 2, day));
-    const parts = Object.fromEntries(jalaliFormatter.formatToParts(candidate).map(p => [p.type, p.value]));
-    if (Number(parts.year) === jy && Number(parts.month) === 1 && Number(parts.day) === 1) {
-      start = candidate;
+    const p = Object.fromEntries(jalaliFormatter.formatToParts(candidate).map(x => [x.type, x.value]));
+    if (Number(p.year) === jy && Number(p.month) === 1 && Number(p.day) === 1) {
+      yearStart = candidate;
       break;
     }
   }
-  if (!start) throw new Error('تبدیل این سال شمسی ممکن نشد.');
-  const maxDay = jm <= 6 ? 31 : jm <= 11 ? 30 :
-    (() => {
-      const next = new Date(Date.UTC(jy + 622, 2, 19));
-      for (let day = 19; day <= 23; day++) {
-        const c = new Date(Date.UTC(jy + 622, 2, day));
-        const p = Object.fromEntries(jalaliFormatter.formatToParts(c).map(x => [x.type, x.value]));
-        if (Number(p.year) === jy + 1 && Number(p.month) === 1 && Number(p.day) === 1) return Math.round((c.getTime() - start!.getTime()) / 86400000) - 336;
-      }
-      return 29;
-    })();
-  if (jd > maxDay) throw new Error('روز واردشده در این ماه وجود ندارد.');
+  if (!yearStart) throw new Error('تبدیل تاریخ شمسی ممکن نشد.');
+  const yearEnd = (() => {
+    for (let day = 19; day <= 23; day++) {
+      const candidate = new Date(Date.UTC(jy + 622, 2, day));
+      const p = Object.fromEntries(jalaliFormatter.formatToParts(candidate).map(x => [x.type, x.value]));
+      if (Number(p.year) === jy + 1 && Number(p.month) === 1 && Number(p.day) === 1) return candidate;
+    }
+    throw new Error('تبدیل تاریخ شمسی ممکن نشد.');
+  })();
+  const yearLength = Math.round((yearEnd.getTime() - yearStart.getTime()) / 86400000);
+  const maxDay = jm <= 6 ? 31 : jm <= 11 ? 30 : yearLength - 336;
+  if (jm < 1 || jm > 12 || jd < 1 || jd > maxDay) throw new Error('تاریخ انتخاب‌شده معتبر نیست.');
   const offset = jm <= 6 ? (jm - 1) * 31 + jd - 1 : 186 + (jm - 7) * 30 + jd - 1;
-  const date = new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + offset, hour, minute);
+  const utc = new Date(yearStart.getTime() + offset * 86400000);
+  return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
+}
+
+function jalaliDateTimeToLocal(value: string): string {
+  const match = value.trim().match(/^(\\d{4})[/-](\\d{1,2})[/-](\\d{1,2})\\s+(\\d{1,2}):(\\d{2})$/);
+  if (!match) throw new Error('تاریخ و ساعت را انتخاب کن.');
+  const [, ys, ms, ds, hs, mins] = match;
+  const hour = Number(hs), minute = Number(mins);
+  if (hour > 23 || minute > 59) throw new Error('ساعت واردشده معتبر نیست.');
+  const date = jalaliToGregorianDate(Number(ys), Number(ms), Number(ds));
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(hour)}:${pad(minute)}`;
+}
+
+function JalaliDatePicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const monthNames = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+  const weekdays = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const currentParts = (date: Date) => {
+    const parts = Object.fromEntries(jalaliFormatter.formatToParts(new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))).map(p => [p.type, p.value]));
+    return { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day) };
+  };
+  const today = currentParts(new Date());
+  const selected = value.match(/^(\\d{4})[/-](\\d{1,2})[/-](\\d{1,2})\\s+(\\d{1,2}):(\\d{2})$/);
+  const initial = selected ? { year: Number(selected[1]), month: Number(selected[2]), day: Number(selected[3]) } : today;
+  const [open, setOpen] = useState(false);
+  const [viewYear, setViewYear] = useState(initial.year);
+  const [viewMonth, setViewMonth] = useState(initial.month);
+  const selectedTime = selected ? `${pad(Number(selected[4]))}:${pad(Number(selected[5]))}` : '12:00';
+  const [time, setTime] = useState(selectedTime);
+  const firstDay = jalaliToGregorianDate(viewYear, viewMonth, 1);
+  const offset = (firstDay.getDay() + 1) % 7;
+  const nextMonth = viewMonth === 12 ? jalaliToGregorianDate(viewYear + 1, 1, 1) : jalaliToGregorianDate(viewYear, viewMonth + 1, 1);
+  const daysInMonth = Math.round((nextMonth.getTime() - firstDay.getTime()) / 86400000);
+  const goMonth = (delta: number) => {
+    let y = viewYear, m = viewMonth + delta;
+    if (m < 1) { y--; m = 12; }
+    if (m > 12) { y++; m = 1; }
+    setViewYear(y); setViewMonth(m);
+  };
+  const chooseDay = (day: number) => {
+    onChange(`${viewYear}/${pad(viewMonth)}/${pad(day)} ${time}`);
+    setOpen(false);
+  };
+  const chooseToday = () => {
+    setViewYear(today.year); setViewMonth(today.month);
+    onChange(`${today.year}/${pad(today.month)}/${pad(today.day)} ${time}`);
+    setOpen(false);
+  };
+  return (
+    <div className="relative">
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setOpen(!open)} className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-right">
+          {selected ? `${selected[3]}/${pad(Number(selected[2]))}/${selected[1]}` : 'انتخاب تاریخ شمسی'}
+          <span className="mr-2 text-slate-400">▦</span>
+        </button>
+        <input aria-label="ساعت" type="time" value={time} onChange={e => {
+          setTime(e.target.value);
+          if (selected) onChange(`${selected[1]}/${pad(Number(selected[2]))}/${pad(Number(selected[3]))} ${e.target.value}`);
+        }} className="w-32 rounded-lg border border-slate-300 px-2 py-2" />
+      </div>
+      {open && <div className="absolute right-0 z-30 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl" dir="rtl">
+        <div className="mb-3 flex items-center justify-between">
+          <button type="button" onClick={() => goMonth(1)} className="rounded-lg px-3 py-1 hover:bg-slate-100">‹</button>
+          <strong>{monthNames[viewMonth - 1]} {viewYear.toLocaleString('fa-IR')}</strong>
+          <button type="button" onClick={() => goMonth(-1)} className="rounded-lg px-3 py-1 hover:bg-slate-100">›</button>
+        </div>
+        <div className="grid grid-cols-7 gap-1 text-center text-xs text-slate-500">
+          {weekdays.map(day => <span key={day} className="py-1">{day}</span>)}
+          {Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}
+          {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => {
+            const isSelected = !!selected && Number(selected[1]) === viewYear && Number(selected[2]) === viewMonth && Number(selected[3]) === day;
+            const isToday = today.year === viewYear && today.month === viewMonth && today.day === day;
+            return <button type="button" key={day} onClick={() => chooseDay(day)} className={`rounded-lg py-2 text-sm hover:bg-blue-100 ${isSelected ? 'bg-blue-700 text-white hover:bg-blue-700' : isToday ? 'border border-blue-500 text-blue-700' : ''}`}>{day.toLocaleString('fa-IR')}</button>;
+          })}
+        </div>
+        <div className="mt-3 flex justify-between border-t border-slate-100 pt-2">
+          <button type="button" onClick={() => setOpen(false)} className="text-sm text-slate-500">بستن</button>
+          <button type="button" onClick={chooseToday} className="rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700">امروز</button>
+        </div>
+      </div>}
+    </div>
+  );
 }
 
 function localDateTimeToJalali(value?: string): string {
@@ -305,13 +376,11 @@ export function AdsAdminPage() {
             </label>
             <label className="space-y-1 text-sm font-medium">
               شروع نمایش (اختیاری)
-              <input type="text" inputMode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۹/۲۸ ۱۸:۳۰" value={startAt} onChange={(event) => setStartAt(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-left" />
-              <span className="text-xs text-slate-500">قالب: سال/ماه/روز ساعت:دقیقه (شمسی)</span>
+              <JalaliDatePicker value={startAt} onChange={setStartAt} />
             </label>
             <label className="space-y-1 text-sm font-medium">
               پایان نمایش (اختیاری)
-              <input type="text" inputMode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۹/۳۰ ۲۳:۵۹" value={endAt} onChange={(event) => setEndAt(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-left" />
-              <span className="text-xs text-slate-500">قالب: سال/ماه/روز ساعت:دقیقه (شمسی)</span>
+              <JalaliDatePicker value={endAt} onChange={setEndAt} />
             </label>
             <label className="space-y-1 text-sm font-medium md:col-span-2">
               توضیحات
