@@ -1,0 +1,6 @@
+{
+  "name": "ابزارخانه — جعبه‌ابزار هوشمند فارسی",
+  "description": "مجموعه کامل ابزارهای آنلاین فارسی شامل ابزارهای PDF و تصویر، محاسباتی، تبدیل واحد، متنی و هوش مصنوعی بدون نیاز به نصب برنامه.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
