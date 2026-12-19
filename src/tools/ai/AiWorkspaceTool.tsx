@@ -62,7 +62,7 @@ export function AiWorkspaceTool({ kind }: AiWorkspaceToolProps) {
     setResult('');
 
     try {
-      const response = await fetch('/api/ai/run', {
+      const response = await fetch('https://hidden-fog-e979.mahdibarati545-66d.workers.dev/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
