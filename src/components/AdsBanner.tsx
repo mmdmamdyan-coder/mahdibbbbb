@@ -9,9 +9,12 @@ type Ad = {
   imageUrl?: string;
   link?: string;
   active: boolean;
+  placement?: 'home' | 'tools' | 'all';
+  startAt?: string;
+  endAt?: string;
 };
 
-export function AdsBanner() {
+export function AdsBanner({ placement = 'home' }: { placement?: 'home' | 'tools' }) {
   const [ads, setAds] = useState<Ad[]>([]);
 
   useEffect(() => {
@@ -20,10 +23,15 @@ export function AdsBanner() {
       .then((response) => response.ok ? response.json() : [])
       .then((data: unknown) => {
         if (!cancelled && Array.isArray(data)) {
-          setAds(data.filter((ad): ad is Ad =>
-            Boolean(ad && typeof ad === 'object' &&
-              (ad as Ad).active && typeof (ad as Ad).title === 'string')
-          ));
+          const now = Date.now();
+          setAds(data.filter((ad): ad is Ad => {
+            if (!ad || typeof ad !== 'object') return false;
+            const item = ad as Ad;
+            const starts = !item.startAt || new Date(item.startAt).getTime() <= now;
+            const notEnded = !item.endAt || new Date(item.endAt).getTime() >= now;
+            const matchesPlacement = !item.placement || item.placement === 'all' || item.placement === placement;
+            return Boolean(item.active && typeof item.title === 'string' && starts && notEnded && matchesPlacement);
+          }));
         }
       })
       .catch(() => undefined);
