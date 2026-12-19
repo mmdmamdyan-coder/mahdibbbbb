@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const API = 'https://hidden-fog-e979.mahdibarati545-66d.workers.dev';
 
@@ -74,6 +74,12 @@ function JalaliDatePicker({ value, onChange }: { value: string; onChange: (value
   const [viewMonth, setViewMonth] = useState(initial.month);
   const selectedTime = selected ? `${pad(Number(selected[4]))}:${pad(Number(selected[5]))}` : '12:00';
   const [time, setTime] = useState(selectedTime);
+  useEffect(() => {
+    if (selected) setTime(selectedTime);
+    const shown = selected ? { year: Number(selected[1]), month: Number(selected[2]) } : today;
+    setViewYear(shown.year);
+    setViewMonth(shown.month);
+  }, [value]);
   const firstDay = jalaliToGregorianDate(viewYear, viewMonth, 1);
   const offset = (firstDay.getDay() + 1) % 7;
   const nextMonth = viewMonth === 12 ? jalaliToGregorianDate(viewYear + 1, 1, 1) : jalaliToGregorianDate(viewYear, viewMonth + 1, 1);
