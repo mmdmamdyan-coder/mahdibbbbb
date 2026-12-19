@@ -199,6 +199,18 @@ export function AdsAdminPage() {
       setMessage('عنوان تبلیغ را وارد کن.');
       return;
     }
+    let startIso = '';
+    let endIso = '';
+    try {
+      startIso = startAt ? new Date(jalaliDateTimeToLocal(startAt)).toISOString() : '';
+      endIso = endAt ? new Date(jalaliDateTimeToLocal(endAt)).toISOString() : '';
+      if (startIso && endIso && new Date(endIso) < new Date(startIso)) {
+        throw new Error('زمان پایان باید بعد از زمان شروع باشد.');
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'تاریخ واردشده معتبر نیست.');
+      return;
+    }
     const ad: Ad = {
       id: editingId || crypto.randomUUID(),
       title: title.trim(),
@@ -207,8 +219,8 @@ export function AdsAdminPage() {
       link: link.trim(),
       active,
       placement,
-      startAt: startAt ? new Date(jalaliDateTimeToLocal(startAt)).toISOString() : '',
-      endAt: endAt ? new Date(jalaliDateTimeToLocal(endAt)).toISOString() : ''
+      startAt: startIso,
+      endAt: endIso
     };
     const next = editingId
       ? ads.map((item) => item.id === editingId ? ad : item)
