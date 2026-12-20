@@ -375,41 +375,71 @@ export function normalizePersianText(
 
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.target = '_blank';
-  a.rel = 'noopener';
-  a.style.position = 'fixed';
-  a.style.left = '-10000px';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
 
-  // In embedded browsers (such as in-app WebViews), automatic downloads may be blocked.
-  // Keep a visible, user-activated fallback link so the generated file can still be opened.
-  const previous = document.getElementById('abzarkhaneh-download-fallback');
-  previous?.remove();
+  // Try the standard browser download first. Embedded browsers may ignore it.
+  const downloadLink = document.createElement('a');
+  downloadLink.href = url;
+  downloadLink.download = filename;
+  downloadLink.style.display = 'none';
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
+
+  // Keep a visible, user-activated fallback for in-app browsers such as Eitaa.
+  document.getElementById('abzarkhaneh-download-fallback')?.remove();
 
   const notice = document.createElement('div');
   notice.id = 'abzarkhaneh-download-fallback';
   notice.dir = 'rtl';
   notice.style.cssText =
-    'position:fixed;z-index:2147483647;right:16px;left:16px;bottom:16px;max-width:520px;margin:0 auto;padding:12px 14px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#1e3a8a;box-shadow:0 8px 30px rgba(15,23,42,.18);font:14px/1.8 system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:12px;';
-  const message = document.createElement('span');
-  message.textContent = 'فایل آماده است. اگر دانلود خودکار انجام نشد، از دکمه باز کردن فایل استفاده کنید.';
+    'position:fixed;z-index:2147483647;right:12px;left:12px;bottom:12px;max-width:560px;margin:0 auto;padding:14px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#1e3a8a;box-shadow:0 8px 30px rgba(15,23,42,.2);font:14px/1.8 system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;';
+  const message = document.createElement('div');
+  message.textContent = 'فایل آماده است. اگر دانلود خودکار انجام نشد، یکی از روش‌های زیر را انتخاب کنید.';
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+
   const openLink = document.createElement('a');
   openLink.href = url;
-  openLink.target = '_blank';
-  openLink.rel = 'noopener';
-  openLink.download = filename;
-  openLink.textContent = 'باز کردن فایل';
+  // Open in the current WebView: opening a new tab is often blocked in embedded browsers.
+  openLink.textContent = blob.type === 'application/pdf' ? 'باز کردن PDF' : 'باز کردن فایل';
   openLink.style.cssText =
-    'flex:none;display:inline-block;padding:7px 12px;border-radius:9px;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;';
-  notice.append(message, openLink);
+    'display:inline-block;padding:8px 12px;border-radius:9px;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600;';
+
+  const shareButton = document.createElement('button');
+  shareButton.type = 'button';
+  shareButton.textContent = 'اشتراک‌گذاری / ذخیره';
+  shareButton.style.cssText =
+    'display:inline-block;padding:8px 12px;border:0;border-radius:9px;background:#0f766e;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;';
+
+  shareButton.addEventListener('click', async () => {
+    try {
+      const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+      if (typeof navigator.share !== 'function' ||
+          (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] }))) {
+        message.textContent = 'اشتراک‌گذاری فایل در این مرورگر پشتیبانی نمی‌شود. از دکمه «باز کردن فایل» استفاده کنید.';
+        return;
+      }
+      await navigator.share({ files: [file], title: filename });
+      message.textContent = 'فایل برای اشتراک‌گذاری ارسال شد.';
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      message.textContent = 'اشتراک‌گذاری انجام نشد؛ دکمه «باز کردن فایل» را امتحان کنید.';
+    }
+  });
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.textContent = 'بستن';
+  closeButton.style.cssText =
+    'padding:8px 12px;border:1px solid #bfdbfe;border-radius:9px;background:transparent;color:#1e3a8a;font:600 14px system-ui,sans-serif;cursor:pointer;';
+  closeButton.addEventListener('click', () => notice.remove());
+
+  actions.append(openLink, shareButton, closeButton);
+  notice.append(message, actions);
   document.body.appendChild(notice);
 
-  const closeNotice = () => notice.remove();
-  window.setTimeout(closeNotice, 180000);
-  window.setTimeout(() => URL.revokeObjectURL(url), 180000);
+  window.setTimeout(() => {
+    notice.remove();
+    URL.revokeObjectURL(url);
+  }, 600000);
 }
