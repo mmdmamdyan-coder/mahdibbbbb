@@ -374,31 +374,41 @@ export function normalizePersianText(
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
-  const eitaa = (window as Window & {
-    Eitaa?: {
-      WebApp?: {
-        downloadFile?: (params: { url: string; file_name: string }) => void;
-      };
-    };
+  type EitaaWebApp = {
+    version?: string;
+    initData?: string;
+    ready?: () => void;
+    isVersionAtLeast?: (version: string) => boolean;
+    downloadFile?: (params: { url: string; file_name: string }) => void;
+    openLink?: (url: string, options?: { try_browser?: boolean }) => void;
+    openEitaaLink?: (url: string) => void;
+  };
+
+  const webApp = (window as Window & {
+    Eitaa?: { WebApp?: EitaaWebApp };
   }).Eitaa?.WebApp;
 
-  // Eitaa's native downloader requires a public HTTPS URL, not a browser Blob URL.
-  if (blob.type === 'application/pdf' && typeof eitaa?.downloadFile === 'function') {
-    const noticeId = 'abzarkhaneh-download-fallback';
-    document.getElementById(noticeId)?.remove();
+  const noticeId = 'abzarkhaneh-download-fallback';
+  document.getElementById(noticeId)?.remove();
 
-    const notice = document.createElement('div');
-    notice.id = noticeId;
-    notice.dir = 'rtl';
-    notice.style.cssText =
-      'position:fixed;z-index:2147483647;right:12px;left:12px;bottom:12px;max-width:560px;margin:0 auto;padding:14px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#1e3a8a;box-shadow:0 8px 30px rgba(15,23,42,.2);font:14px/1.8 system-ui,sans-serif;';
-    const message = document.createElement('div');
-    message.textContent = 'در حال آماده‌سازی لینک امن دانلود PDF…';
-    notice.appendChild(message);
-    document.body.appendChild(notice);
-
-    void (async () => {
-      try {
+  const notice = document.createElement('div');
+  notice.id = noticeId;
+  notice.dir = 'rtl';
+  notice.style.cssText =
+    'position:fixed;z-index:2147483647;right:12px;left:12px;bottom:12px;max-width:560px;margin:0 auto;padding:14px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#1e3a8a;box-shadow:0 8px 30px rgba(15,23,42,.2);font:14px/1.8 system-ui,sans-serif;';
+  const message = document.createElement('div');
+  message.textContent = 'فایل آماده است؛ برای دریافت آن روی دکمه زیر بزنید.';
+  const action = document.createElement('button');
+  action.type = 'button';
+  action.textContent = blob.type === 'application/pdf' ? 'دریافت PDF' : 'دریافت فایل';
+  action.style.cssText =
+    'padding:9px 14px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;margin-top:8px;';
+  action.addEventListener('click', async () => {
+    action.disabled = true;
+    try {
+      // ایتا برای دانلود فایل به نشانی HTTPS عمومی نیاز دارد.
+      if (blob.type === 'application/pdf' && webApp) {
+        message.textContent = 'در حال آماده‌سازی فایل برای ایتا…';
         const response = await fetch('https://hidden-fog-e979.mahdibarati545-66d.workers.dev/api/files/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/pdf' },
@@ -409,78 +419,40 @@ export function downloadBlob(blob: Blob, filename: string) {
           throw new Error(data?.error || 'آپلود موقت فایل ناموفق بود.');
         }
 
-        message.textContent = 'فایل آماده است. دانلود را از ایتا آغاز کنید.';
-        const downloadButton = document.createElement('button');
-        downloadButton.type = 'button';
-        downloadButton.textContent = 'دانلود PDF';
-        downloadButton.style.cssText =
-          'padding:9px 14px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;margin-top:8px;';
-        downloadButton.addEventListener('click', () => {
-          try {
-            eitaa.downloadFile?.({ url: data.url, file_name: filename });
-          } catch {
-            message.textContent = 'ایتا نتوانست دانلود را آغاز کند. لطفاً دوباره تلاش کنید.';
-          }
-        });
-        notice.appendChild(downloadButton);
-      } catch (error) {
-        message.textContent = error instanceof Error
-          ? error.message
-          : 'آماده‌سازی دانلود ناموفق بود.';
-      }
-    })();
+        if (typeof webApp.downloadFile === 'function') {
+          webApp.downloadFile({ url: data.url, file_name: filename });
+          message.textContent = 'درخواست دانلود به ایتا ارسال شد.';
+          return;
+        }
 
-    window.setTimeout(() => notice.remove(), 600000);
-    return;
-  }
+        if (typeof webApp.openLink === 'function') {
+          webApp.openLink(data.url);
+          message.textContent = 'لینک PDF در ایتا باز شد. اگر دانلود آغاز نشد، از گزینه ذخیره فایل استفاده کنید.';
+          return;
+        }
 
-  const url = URL.createObjectURL(blob);
+        if (typeof webApp.openEitaaLink === 'function') {
+          webApp.openEitaaLink(data.url);
+          message.textContent = 'درخواست باز کردن لینک ارسال شد.';
+          return;
+        }
 
-  // Standard browser download fallback for browsers outside Eitaa.
-  const downloadLink = document.createElement('a');
-  downloadLink.href = url;
-  downloadLink.download = filename;
-  downloadLink.style.display = 'none';
-  document.body.appendChild(downloadLink);
-  downloadLink.click();
-  downloadLink.remove();
-
-  document.getElementById('abzarkhaneh-download-fallback')?.remove();
-
-  const notice = document.createElement('div');
-  notice.id = 'abzarkhaneh-download-fallback';
-  notice.dir = 'rtl';
-  notice.style.cssText =
-    'position:fixed;z-index:2147483647;right:12px;left:12px;bottom:12px;max-width:560px;margin:0 auto;padding:14px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#1e3a8a;box-shadow:0 8px 30px rgba(15,23,42,.2);font:14px/1.8 system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;';
-  const message = document.createElement('div');
-  message.textContent = 'فایل آماده است. اگر دانلود خودکار انجام نشد، یکی از روش‌های زیر را انتخاب کنید.';
-  const actions = document.createElement('div');
-  actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
-
-  const openLink = document.createElement('a');
-  openLink.href = url;
-  openLink.textContent = blob.type === 'application/pdf' ? 'باز کردن PDF' : 'باز کردن فایل';
-  openLink.style.cssText =
-    'display:inline-block;padding:8px 12px;border-radius:9px;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600;';
-
-  const shareButton = document.createElement('button');
-  shareButton.type = 'button';
-  shareButton.textContent = 'اشتراک‌گذاری / ذخیره';
-  shareButton.style.cssText =
-    'display:inline-block;padding:8px 12px;border:0;border-radius:9px;background:#0f766e;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;';
-  shareButton.addEventListener('click', async () => {
-    try {
-      const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
-      if (typeof navigator.share !== 'function' ||
-          (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] }))) {
-        message.textContent = 'اشتراک‌گذاری فایل در این مرورگر پشتیبانی نمی‌شود.';
+        window.location.href = data.url;
         return;
       }
-      await navigator.share({ files: [file], title: filename });
-      message.textContent = 'فایل برای اشتراک‌گذاری ارسال شد.';
+
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      message.textContent = 'درخواست دریافت فایل ارسال شد.';
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return;
-      message.textContent = 'اشتراک‌گذاری انجام نشد؛ دکمه «باز کردن فایل» را امتحان کنید.';
+      message.textContent = error instanceof Error ? error.message : 'دریافت فایل ناموفق بود.';
+      action.disabled = false;
     }
   });
 
@@ -488,15 +460,10 @@ export function downloadBlob(blob: Blob, filename: string) {
   closeButton.type = 'button';
   closeButton.textContent = 'بستن';
   closeButton.style.cssText =
-    'padding:8px 12px;border:1px solid #bfdbfe;border-radius:9px;background:transparent;color:#1e3a8a;font:600 14px system-ui,sans-serif;cursor:pointer;';
+    'padding:9px 14px;border:1px solid #bfdbfe;border-radius:9px;background:transparent;color:#1e3a8a;font:600 14px system-ui,sans-serif;cursor:pointer;margin:8px 0 0 8px;';
   closeButton.addEventListener('click', () => notice.remove());
 
-  actions.append(openLink, shareButton, closeButton);
-  notice.append(message, actions);
+  notice.append(message, action, closeButton);
   document.body.appendChild(notice);
-
-  window.setTimeout(() => {
-    notice.remove();
-    URL.revokeObjectURL(url);
-  }, 600000);
+  window.setTimeout(() => notice.remove(), 600000);
 }
