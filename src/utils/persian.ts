@@ -378,8 +378,38 @@ export function downloadBlob(blob: Blob, filename: string) {
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.style.position = 'fixed';
+  a.style.left = '-10000px';
   document.body.appendChild(a);
   a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.remove();
+
+  // In embedded browsers (such as in-app WebViews), automatic downloads may be blocked.
+  // Keep a visible, user-activated fallback link so the generated file can still be opened.
+  const previous = document.getElementById('abzarkhaneh-download-fallback');
+  previous?.remove();
+
+  const notice = document.createElement('div');
+  notice.id = 'abzarkhaneh-download-fallback';
+  notice.dir = 'rtl';
+  notice.style.cssText =
+    'position:fixed;z-index:2147483647;right:16px;left:16px;bottom:16px;max-width:520px;margin:0 auto;padding:12px 14px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#1e3a8a;box-shadow:0 8px 30px rgba(15,23,42,.18);font:14px/1.8 system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:12px;';
+  const message = document.createElement('span');
+  message.textContent = 'فایل آماده است. اگر دانلود خودکار انجام نشد، از دکمه باز کردن فایل استفاده کنید.';
+  const openLink = document.createElement('a');
+  openLink.href = url;
+  openLink.target = '_blank';
+  openLink.rel = 'noopener';
+  openLink.download = filename;
+  openLink.textContent = 'باز کردن فایل';
+  openLink.style.cssText =
+    'flex:none;display:inline-block;padding:7px 12px;border-radius:9px;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;';
+  notice.append(message, openLink);
+  document.body.appendChild(notice);
+
+  const closeNotice = () => notice.remove();
+  window.setTimeout(closeNotice, 180000);
+  window.setTimeout(() => URL.revokeObjectURL(url), 180000);
 }
