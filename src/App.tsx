@@ -435,7 +435,7 @@ export default function App() {
         </header>
 
         {/* Main Workspace */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
           {activeTool ? (
             <div className="space-y-6">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6 dark:border-slate-800">
@@ -486,14 +486,14 @@ export default function App() {
               </section>
             </div>
           ) : (
-            <div className="space-y-8">
+            <div className="space-y-6 sm:space-y-8">
               {/* Overview Header */}
               <section className="space-y-5">
                 <div className="max-w-2xl space-y-2.5">
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     جعبه‌ابزار هوشمند فارسی · {formatFaNumber(TOOL_REGISTRY.length)} ابزار کاربردی در ۵ دسته
                   </p>
-                  <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
+                  <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
                     {activeCategoryMeta
                       ? activeCategoryMeta.title
                       : selectedCategory === 'favorites'
@@ -511,7 +511,7 @@ export default function App() {
 
                 {/* Search + Segmented Category Tabs */}
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                  <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800/80">
+                  <div className="flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl bg-slate-200/70 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:bg-slate-800/80">
                     {[
                       { id: 'all' as const, label: 'همه' },
                       ...TOOL_CATEGORIES.map((c) => ({ id: c.id, label: c.shortTitle })),
@@ -555,13 +555,13 @@ export default function App() {
                   <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                     اخیراً استفاده‌شده
                   </h2>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                     {recentTools.map((tool) => (
                       <button
                         key={tool.id}
                         type="button"
                         onClick={() => openTool(tool.id)}
-                        className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-right transition-colors hover:border-blue-300 hover:bg-blue-50/30 cursor-pointer dark:border-slate-800 dark:bg-[#0F1620] dark:hover:border-blue-700/70"
+                        className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 text-right transition-colors hover:border-blue-300 hover:bg-blue-50/30 cursor-pointer dark:border-slate-800 dark:bg-[#0F1620] dark:hover:border-blue-700/70"
                       >
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-blue-700 dark:bg-slate-800 dark:text-blue-400">
                           <ToolIcon name={tool.iconName} className="h-4 w-4" />
@@ -601,14 +601,14 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
                     {filteredTools.map((tool) => {
                       const cat = getCategoryMeta(tool.category);
                       const isFav = favorites.includes(tool.id);
                       return (
                         <article
                           key={tool.id}
-                          className="group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-400/80 dark:border-slate-800 dark:bg-[#0F1620] dark:hover:border-blue-500/70"
+                          className="group relative flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3 sm:p-5 transition-colors hover:border-blue-400/80 dark:border-slate-800 dark:bg-[#0F1620] dark:hover:border-blue-500/70"
                         >
                           <div className="space-y-3">
                             <div className="flex items-start justify-between gap-3">
@@ -644,7 +644,7 @@ export default function App() {
                                   {tool.title}
                                 </button>
                               </h3>
-                              <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">
+                              <p className="text-xs leading-5 sm:text-sm sm:leading-6 text-slate-600 dark:text-slate-400">
                                 {tool.description}
                               </p>
                             </div>
