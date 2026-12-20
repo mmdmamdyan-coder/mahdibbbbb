@@ -375,13 +375,8 @@ export function normalizePersianText(
 
 export function downloadBlob(blob: Blob, filename: string) {
   type EitaaWebApp = {
-    version?: string;
-    initData?: string;
-    ready?: () => void;
-    isVersionAtLeast?: (version: string) => boolean;
     downloadFile?: (params: { url: string; file_name: string }) => void;
     openLink?: (url: string, options?: { try_browser?: boolean }) => void;
-    openEitaaLink?: (url: string) => void;
   };
 
   const webApp = (window as Window & {
@@ -397,62 +392,44 @@ export function downloadBlob(blob: Blob, filename: string) {
   notice.style.cssText =
     'position:fixed;z-index:2147483647;right:12px;left:12px;bottom:12px;max-width:560px;margin:0 auto;padding:14px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#1e3a8a;box-shadow:0 8px 30px rgba(15,23,42,.2);font:14px/1.8 system-ui,sans-serif;';
   const message = document.createElement('div');
-  message.textContent = 'فایل آماده است؛ برای دریافت آن روی دکمه زیر بزنید.';
+  message.textContent = 'در حال آماده‌سازی فایل برای دریافت…';
+
   const action = document.createElement('button');
   action.type = 'button';
   action.textContent = blob.type === 'application/pdf' ? 'دریافت PDF' : 'دریافت فایل';
+  action.disabled = true;
   action.style.cssText =
     'padding:9px 14px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;margin-top:8px;';
-  action.addEventListener('click', async () => {
-    action.disabled = true;
+
+  // نکته مهم: دانلودر ایتا باید مستقیماً در رویداد کلیک و بدون await فراخوانی شود.
+  let downloadUrl: string | null = null;
+  let objectUrl: string | null = null;
+
+  action.addEventListener('click', () => {
     try {
-      // ایتا برای دانلود فایل به نشانی HTTPS عمومی نیاز دارد.
-      if (blob.type === 'application/pdf' && webApp) {
-        message.textContent = 'در حال آماده‌سازی فایل برای ایتا…';
-        const response = await fetch('https://hidden-fog-e979.mahdibarati545-66d.workers.dev/api/files/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/pdf' },
-          body: blob,
-        });
-        const data = await response.json();
-        if (!response.ok || !data?.success || typeof data.url !== 'string') {
-          throw new Error(data?.error || 'آپلود موقت فایل ناموفق بود.');
-        }
-
-        if (typeof webApp.downloadFile === 'function') {
-          webApp.downloadFile({ url: data.url, file_name: filename });
-          message.textContent = 'درخواست دانلود به ایتا ارسال شد.';
-          return;
-        }
-
-        if (typeof webApp.openLink === 'function') {
-          webApp.openLink(data.url);
-          message.textContent = 'لینک PDF در ایتا باز شد. اگر دانلود آغاز نشد، از گزینه ذخیره فایل استفاده کنید.';
-          return;
-        }
-
-        if (typeof webApp.openEitaaLink === 'function') {
-          webApp.openEitaaLink(data.url);
-          message.textContent = 'درخواست باز کردن لینک ارسال شد.';
-          return;
-        }
-
-        window.location.href = data.url;
+      if (blob.type === 'application/pdf' && webApp?.downloadFile && downloadUrl) {
+        webApp.downloadFile({ url: downloadUrl, file_name: filename });
+        message.textContent = 'درخواست دانلود به ایتا ارسال شد.';
         return;
       }
 
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      message.textContent = 'درخواست دریافت فایل ارسال شد.';
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      if (downloadUrl && webApp?.openLink) {
+        webApp.openLink(downloadUrl);
+        message.textContent = 'لینک فایل در ایتا باز شد.';
+        return;
+      }
+
+      if (objectUrl) {
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        message.textContent = 'درخواست دریافت فایل ارسال شد.';
+      }
     } catch (error) {
       message.textContent = error instanceof Error ? error.message : 'دریافت فایل ناموفق بود.';
-      action.disabled = false;
     }
   });
 
@@ -465,5 +442,36 @@ export function downloadBlob(blob: Blob, filename: string) {
 
   notice.append(message, action, closeButton);
   document.body.appendChild(notice);
-  window.setTimeout(() => notice.remove(), 600000);
+
+  if (blob.type === 'application/pdf' && webApp?.downloadFile) {
+    // آپلود قبل از کلیک؛ کلیک بعدی مستقیماً و هم‌زمان با gesture کاربر، SDK را صدا می‌زند.
+    fetch('https://hidden-fog-e979.mahdibarati545-66d.workers.dev/api/files/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/pdf' },
+      body: blob,
+    })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !data?.success || typeof data.url !== 'string') {
+          throw new Error(data?.error || 'آپلود موقت PDF ناموفق بود.');
+        }
+        downloadUrl = data.url;
+        message.textContent = 'فایل آماده است؛ برای دانلود روی دکمه بزنید.';
+        action.disabled = false;
+      })
+      .catch((error) => {
+        message.textContent = error instanceof Error ? error.message : 'آماده‌سازی دانلود ناموفق بود.';
+      });
+  } else {
+    objectUrl = URL.createObjectURL(blob);
+    message.textContent = webApp?.downloadFile
+      ? 'برای دریافت فایل روی دکمه بزنید.'
+      : 'فایل آماده است؛ برای دریافت روی دکمه بزنید.';
+    action.disabled = false;
+  }
+
+  window.setTimeout(() => {
+    notice.remove();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }, 600000);
 }
