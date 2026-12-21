@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { PDFDocument } from 'pdf-lib';
 import { ArrowDown, ArrowUp, Download, Loader2, Trash2 } from 'lucide-react';
 import { FileDropzone } from '../../components/FileDropzone';
-import { downloadBlob, formatBytes, formatFaNumber } from '../../utils/persian';
+import { downloadFileUrl, formatBytes, formatFaNumber } from '../../utils/persian';
 
 interface ImageItem {
   id: string;
@@ -10,26 +9,28 @@ interface ImageItem {
   previewUrl: string;
 }
 
-async function imageFileToPngBytes(file: File): Promise<{ bytes: Uint8Array; isJpeg: boolean }> {
-  if (file.type === 'image/jpeg' || file.type === 'image/jpg') {
-    return { bytes: new Uint8Array(await file.arrayBuffer()), isJpeg: true };
-  }
-  if (file.type === 'image/png') {
-    return { bytes: new Uint8Array(await file.arrayBuffer()), isJpeg: false };
-  }
-  // Convert WebP/other browser-supported formats to PNG via canvas
+async function imageFileToJpeg(file: File): Promise<Blob> {
+  if (file.type === 'image/jpeg' || file.type === 'image/jpg') return file;
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement('canvas');
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('مرورگر امکان پردازش تصویر را ندارد.');
+  if (!ctx) {
+    bitmap.close();
+    throw new Error('مرورگر امکان آماده‌سازی تصویر را ندارد.');
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0);
   bitmap.close();
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('تبدیل تصویر ناموفق بود.'))), 'image/png');
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => blob ? resolve(blob) : reject(new Error('آماده‌سازی تصویر ناموفق بود.')),
+      'image/jpeg',
+      0.92
+    );
   });
-  return { bytes: new Uint8Array(await blob.arrayBuffer()), isJpeg: false };
 }
 
 export function ImageToPdfTool() {
@@ -38,6 +39,8 @@ export function ImageToPdfTool() {
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const [margin, setMargin] = useState<number>(24);
   const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [status, setStatus] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const handleFiles = (files: File[]) => {
@@ -83,49 +86,54 @@ export function ImageToPdfTool() {
   const generatePdf = async () => {
     if (items.length === 0) return;
     setLoading(true);
+    setProgress(0);
+    setStatus('در حال آماده‌سازی تصاویر…');
     setError(null);
     try {
-      const pdfDoc = await PDFDocument.create();
-
-      for (const item of items) {
-        const { bytes, isJpeg } = await imageFileToPngBytes(item.file);
-        const embedded = isJpeg ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
-
-        if (pageSize === 'fit') {
-          const page = pdfDoc.addPage([embedded.width + margin * 2, embedded.height + margin * 2]);
-          page.drawImage(embedded, {
-            x: margin,
-            y: margin,
-            width: embedded.width,
-            height: embedded.height,
-          });
-        } else {
-          const baseW = pageSize === 'a4' ? 595.28 : 612;
-          const baseH = pageSize === 'a4' ? 841.89 : 792;
-          const pageW = orientation === 'portrait' ? baseW : baseH;
-          const pageH = orientation === 'portrait' ? baseH : baseW;
-
-          const availW = Math.max(40, pageW - margin * 2);
-          const availH = Math.max(40, pageH - margin * 2);
-          const scale = Math.min(availW / embedded.width, availH / embedded.height);
-          const drawW = embedded.width * scale;
-          const drawH = embedded.height * scale;
-
-          const page = pdfDoc.addPage([pageW, pageH]);
-          page.drawImage(embedded, {
-            x: (pageW - drawW) / 2,
-            y: (pageH - drawH) / 2,
-            width: drawW,
-            height: drawH,
-          });
-        }
+      const form = new FormData();
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const image = await imageFileToJpeg(item.file);
+        form.append('images', image, `image-${i + 1}.jpg`);
       }
+      form.append('pageSize', pageSize);
+      form.append('orientation', orientation);
+      form.append('margin', String(margin));
+      setStatus('در حال آپلود تصاویر به سرور…');
 
-      const pdfBytes = await pdfDoc.save();
-      const blob = new Blob([pdfBytes.slice().buffer], { type: 'application/pdf' });
-      downloadBlob(blob, 'abzarkhaneh-images.pdf');
+      const data = await new Promise<{ success: boolean; url?: string; error?: string }>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', 'https://hidden-fog-e979.mahdibarati545-66d.workers.dev/api/files/convert-image');
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) setProgress(Math.round((event.loaded / event.total) * 85));
+        };
+        xhr.upload.onload = () => setStatus('آپلود تمام شد؛ سرور در حال ساخت PDF است…');
+        xhr.onload = () => {
+          let response: { success?: boolean; url?: string; error?: string };
+          try {
+            response = JSON.parse(xhr.responseText);
+          } catch {
+            reject(new Error('پاسخ سرور قابل خواندن نیست.'));
+            return;
+          }
+          if (xhr.status < 200 || xhr.status >= 300 || !response.success || !response.url) {
+            reject(new Error(response.error || `خطای سرور (${xhr.status})`));
+            return;
+          }
+          resolve(response as { success: boolean; url: string });
+        };
+        xhr.onerror = () => reject(new Error('ارتباط با سرور برقرار نشد؛ اینترنت را بررسی کنید.'));
+        xhr.ontimeout = () => reject(new Error('زمان انتظار برای سرور تمام شد. دوباره تلاش کنید.'));
+        xhr.timeout = 180000;
+        xhr.send(form);
+      });
+
+      setProgress(100);
+      setStatus('PDF آماده شد؛ در حال آماده‌سازی دانلود…');
+      downloadFileUrl(data.url!, 'abzarkhaneh-images.pdf');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ساخت فایل PDF با خطا مواجه شد.');
+      setStatus('');
     } finally {
       setLoading(false);
     }
@@ -138,7 +146,7 @@ export function ImageToPdfTool() {
         multiple
         onFiles={handleFiles}
         title="تصاویر خود را اینجا رها کنید یا انتخاب نمایید"
-        subtitle="پشتیبانی از JPG، PNG و WebP · تمام مراحل در مرورگر انجام می‌شود"
+        subtitle="پشتیبانی از JPG، PNG و WebP · ساخت PDF روی سرور انجام می‌شود"
         buttonLabel="افزودن تصویر"
       />
 
@@ -244,6 +252,19 @@ export function ImageToPdfTool() {
             ))}
           </div>
 
+          {loading && (
+            <div className="space-y-2 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200" role="status" aria-live="polite">
+              <div className="flex items-center justify-between gap-3">
+                <span>{status}</span>
+                <span className="tabular-nums">{formatFaNumber(progress)}٪</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-blue-200 dark:bg-blue-900">
+                <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${progress}%` }} />
+              </div>
+              <p className="text-xs opacity-80">پس از پایان آپلود، سرور PDF را می‌سازد. ممکن است این مرحله کمی زمان ببرد.</p>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
@@ -259,7 +280,7 @@ export function ImageToPdfTool() {
               className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              <span>ساخت و دانلود PDF ({formatFaNumber(items.length)} تصویر)</span>
+              <span>{loading ? 'در حال ساخت PDF…' : `ساخت و دانلود PDF (${formatFaNumber(items.length)} تصویر)`}</span>
             </button>
           </div>
         </>
