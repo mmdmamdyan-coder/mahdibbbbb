@@ -475,3 +475,58 @@ export function downloadBlob(blob: Blob, filename: string) {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
   }, 600000);
 }
+
+
+export function downloadFileUrl(url: string, filename: string) {
+  type EitaaWebApp = {
+    downloadFile?: (params: { url: string; file_name: string }) => void;
+    openLink?: (url: string, options?: { try_browser?: boolean }) => void;
+  };
+
+  const webApp = (window as Window & { Eitaa?: { WebApp?: EitaaWebApp } }).Eitaa?.WebApp;
+  const noticeId = 'abzarkhaneh-download-fallback';
+  document.getElementById(noticeId)?.remove();
+
+  const notice = document.createElement('div');
+  notice.id = noticeId;
+  notice.dir = 'rtl';
+  notice.style.cssText = 'position:fixed;z-index:2147483647;right:12px;left:12px;bottom:12px;max-width:560px;margin:0 auto;padding:14px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#1e3a8a;box-shadow:0 8px 30px rgba(15,23,42,.2);font:14px/1.8 system-ui,sans-serif;';
+
+  const message = document.createElement('div');
+  message.textContent = 'فایل PDF آماده است؛ برای دریافت روی دکمه بزنید.';
+  const action = document.createElement('button');
+  action.type = 'button';
+  action.textContent = 'دریافت PDF';
+  action.style.cssText = 'padding:9px 14px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;margin-top:8px;';
+  action.addEventListener('click', () => {
+    try {
+      if (webApp?.downloadFile) {
+        webApp.downloadFile({ url, file_name: filename });
+        message.textContent = 'درخواست دانلود به ایتا ارسال شد.';
+      } else if (webApp?.openLink) {
+        webApp.openLink(url);
+        message.textContent = 'لینک فایل در ایتا باز شد.';
+      } else {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        message.textContent = 'درخواست دریافت فایل ارسال شد.';
+      }
+    } catch (error) {
+      message.textContent = error instanceof Error ? error.message : 'دریافت فایل ناموفق بود.';
+    }
+  });
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.textContent = 'بستن';
+  closeButton.style.cssText = 'padding:9px 14px;border:1px solid #bfdbfe;border-radius:9px;background:transparent;color:#1e3a8a;font:600 14px system-ui,sans-serif;cursor:pointer;margin:8px 0 0 8px;';
+  closeButton.addEventListener('click', () => notice.remove());
+  notice.append(message, action, closeButton);
+  document.body.appendChild(notice);
+  window.setTimeout(() => notice.remove(), 600000);
+}
