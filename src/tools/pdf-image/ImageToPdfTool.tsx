@@ -9,12 +9,15 @@ interface ImageItem {
   previewUrl: string;
 }
 
+const MAX_IMAGES = 50;
+const MAX_IMAGE_EDGE = 1600;
+
 async function imageFileToJpeg(file: File): Promise<Blob> {
-  if (file.type === 'image/jpeg' || file.type === 'image/jpg') return file;
   const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
   const ctx = canvas.getContext('2d');
   if (!ctx) {
     bitmap.close();
@@ -22,13 +25,13 @@ async function imageFileToJpeg(file: File): Promise<Blob> {
   }
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bitmap, 0, 0);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
-      (blob) => blob ? resolve(blob) : reject(new Error('آماده‌سازی تصویر ناموفق بود.')),
+      (blob) => blob ? resolve(blob) : reject(new Error('فشرده‌سازی تصویر ناموفق بود.')),
       'image/jpeg',
-      0.92
+      0.76
     );
   });
 }
@@ -50,7 +53,16 @@ export function ImageToPdfTool() {
       setError('لطفاً فقط فایل تصویری (JPG، PNG یا WebP) انتخاب کنید.');
       return;
     }
-    const next = valid.map((file) => ({
+    const remaining = MAX_IMAGES - items.length;
+    if (remaining <= 0) {
+      setError('حداکثر ۵۰ تصویر می‌توانید انتخاب کنید.');
+      return;
+    }
+    const accepted = valid.slice(0, remaining);
+    if (accepted.length < valid.length) {
+      setError('حداکثر ۵۰ تصویر قابل انتخاب است؛ بقیه تصاویر اضافه نشدند.');
+    }
+    const next = accepted.map((file) => ({
       id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`,
       file,
       previewUrl: URL.createObjectURL(file),
@@ -93,6 +105,7 @@ export function ImageToPdfTool() {
       const form = new FormData();
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
+        setStatus(`در حال فشرده‌سازی تصویر ${i + 1} از ${items.length}…`);
         const image = await imageFileToJpeg(item.file);
         form.append('images', image, `image-${i + 1}.jpg`);
       }
@@ -146,7 +159,7 @@ export function ImageToPdfTool() {
         multiple
         onFiles={handleFiles}
         title="تصاویر خود را اینجا رها کنید یا انتخاب نمایید"
-        subtitle="پشتیبانی از JPG، PNG و WebP · ساخت PDF روی سرور انجام می‌شود"
+        subtitle="تا ۵۰ تصویر · فشرده‌سازی خودکار برای ارسال آسان‌تر · ساخت PDF روی سرور"
         buttonLabel="افزودن تصویر"
       />
 
@@ -158,6 +171,9 @@ export function ImageToPdfTool() {
 
       {items.length > 0 && (
         <>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            {formatFaNumber(items.length)} از ۵۰ تصویر انتخاب شده است؛ تصاویر بزرگ پیش از ارسال کوچک و فشرده می‌شوند.
+          </p>
           <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-900/50">
             <label className="space-y-1.5 text-sm">
               <span className="block font-medium text-slate-700 dark:text-slate-300">اندازه صفحه</span>
